@@ -27,11 +27,11 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, userBalance, onUp
     <div className="landing-page">
       {/* Hero Section */}
       <h1 className="hero-title">
-        Discover Crypto Like Never Before With Coin Swipe
+        Discover Crypto Like Never Before With CoinSwipe
       </h1>
       <p className="hero-subtitle">
-        Swipe right to discover and invest in the next big cryptocurrency tokens on
-        the Base Network. Your crypto journey is just a flick away.
+        Powered by Yellow SDK for instant, low-cost trading on Base Network. 
+        Experience lightning-fast swaps with state channel technology.
       </p>
 
       {/* Login/Settings Card */}
@@ -44,9 +44,9 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, userBalance, onUp
               disabled={connectLoading}
             >
               {connectLoading ? (
-                <>⏳ Connecting...</>
+                <>Connecting...</>
               ) : (
-                <>🚪 Login</>
+                <>Connect Wallet</>
               )}
             </button>
             {connectError && (
@@ -55,7 +55,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, userBalance, onUp
           </>
         ) : (
           <div className="amount-input-section">
-            <div className="auth-status">🟢 Connected to Base Network</div>
+            <div className="auth-status">✓ Connected to Yellow Network on Base</div>
             <label className="amount-label">
               Default Buy Amount (In Dollars)
             </label>
@@ -69,7 +69,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, userBalance, onUp
               min="0.01"
             />
             <button className="set-amount-btn" onClick={handleSetAmount}>
-              Set Amount →
+              Start Trading
             </button>
           </div>
         )}
@@ -78,26 +78,26 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, userBalance, onUp
       {/* Feature Cards */}
       <div className="features-grid">
         <div className="feature-card">
-          <div className="feature-icon">→</div>
-          <h3 className="feature-title">Swipe to Discover</h3>
+          <div className="feature-icon">⚡</div>
+          <h3 className="feature-title">Instant Swaps</h3>
           <p className="feature-description">
-            Find your next investment with our intuitive swipe interface built on Base.
+            Execute trades in milliseconds using Yellow SDK's state channel technology.
           </p>
         </div>
 
         <div className="feature-card">
-          <div className="feature-icon">🚪</div>
-          <h3 className="feature-title">Decentralized Trading</h3>
+          <div className="feature-icon">💰</div>
+          <h3 className="feature-title">Ultra-Low Fees</h3>
           <p className="feature-description">
-            Trade tokens directly on-chain with the security of the Base Network.
+            Save up to 90% on gas costs with off-chain execution and on-chain finality.
           </p>
         </div>
 
         <div className="feature-card">
-          <div className="feature-icon">📊</div>
-          <h3 className="feature-title">Portfolio Management</h3>
+          <div className="feature-icon">🔒</div>
+          <h3 className="feature-title">Secure & Trustless</h3>
           <p className="feature-description">
-            Track and manage your investments with real-time data.
+            Built on Yellow Network's Nitrolite Protocol for maximum security and transparency.
           </p>
         </div>
       </div>

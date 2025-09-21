@@ -78,6 +78,7 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, onNavigate, isConn
       <nav className="nav-header">
         <div className="nav-logo">
           CoinSwipe
+          <span style={{ fontSize: '0.7rem', opacity: 0.8, marginLeft: '0.5rem' }}>⚡ Yellow</span>
         </div>
         
         {/* Desktop Menu */}
@@ -87,13 +88,13 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, onNavigate, isConn
               className={`nav-item ${currentPage === 'trending' ? 'active' : ''}`}
               onClick={() => handleNavigate('trending')}
             >
-              🔥 Trending
+              ⚡ Swipe
             </button>
             <button
               className={`nav-item ${currentPage === 'portfolio' ? 'active' : ''}`}
               onClick={() => handleNavigate('portfolio')}
             >
-              📊 Portfolio
+              💼 Portfolio
             </button>
           </div>
         )}
@@ -107,7 +108,7 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, onNavigate, isConn
                 onClick={toggleProfile}
                 disabled={disconnectLoading}
               >
-                <span className="profile-icon">👤</span>
+                <span className="profile-icon">⚡</span>
                 <span className="profile-address desktop-only">{formatAddress(address || '')}</span>
                 <span className="profile-arrow">{isProfileOpen ? '▲' : '▼'}</span>
               </button>
@@ -123,7 +124,7 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, onNavigate, isConn
                     onClick={handleLogout}
                     disabled={disconnectLoading}
                   >
-                    <span className="dropdown-icon">🚪</span>
+                    <span className="dropdown-icon">↗</span>
                     {disconnectLoading ? 'Logging out...' : 'Logout'}
                   </button>
                 </div>
@@ -141,14 +142,14 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, onNavigate, isConn
               className={`mobile-nav-btn ${currentPage === 'trending' ? 'active' : ''}`}
               onClick={() => handleNavigate('trending')}
             >
-              <span className="nav-icon">🔥</span>
-              Trending
+              <span className="nav-icon">⚡</span>
+              Swipe
             </button>
             <button
               className={`mobile-nav-btn ${currentPage === 'portfolio' ? 'active' : ''}`}
               onClick={() => handleNavigate('portfolio')}
             >
-              <span className="nav-icon">📊</span>
+              <span className="nav-icon">💼</span>
               Portfolio
             </button>
           </div>

@@ -2706,6 +2706,12 @@ body {
   margin-bottom: 1.5rem;
 }
 
+/* Yellow SDK Balance Display */
+.balance-display.yellow-balance {
+  background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-light) 100%);
+  border: 1px solid rgba(37, 99, 235, 0.3);
+}
+
 .balance-label {
   font-size: 0.9rem;
   opacity: 0.9;
@@ -2756,6 +2762,12 @@ body {
   background: rgba(255, 255, 255, 0.15);
 }
 
+/* Yellow SDK Input Styles */
+.amount-input-modal.yellow-input:focus {
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
 .amount-input-modal::placeholder {
   color: rgba(255, 255, 255, 0.5);
 }
@@ -2783,6 +2795,14 @@ body {
 .preset-btn.active {
   border-color: rgba(139, 92, 246, 0.8);
   background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+  color: white;
+}
+
+/* Yellow SDK Preset Button Styles */
+.preset-btn.yellow-preset:hover,
+.preset-btn.yellow-preset.active {
+  border-color: var(--primary-blue);
+  background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-light) 100%);
   color: white;
 }
 
@@ -2827,8 +2847,8 @@ body {
 }
 
 .modal-content {
-  background: linear-gradient(135deg, #2d1b69 0%, #1e1b4b 50%, #312e81 100%);
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  background: var(--bg-card);
+  border: 1px solid var(--border-gray);
   border-radius: 20px;
   max-width: 500px;
   width: 100%;
@@ -2836,6 +2856,13 @@ body {
   overflow-y: auto;
   box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
   animation: modalSlideIn 0.3s ease-out;
+}
+
+/* Yellow SDK Modal Styles */
+.modal-content.yellow-modal {
+  background: linear-gradient(135deg, #1F2937 0%, #111827 50%, #0F172A 100%);
+  border: 1px solid rgba(37, 99, 235, 0.3);
+  box-shadow: 0 25px 50px rgba(37, 99, 235, 0.2);
 }
 
 @keyframes modalSlideIn {
@@ -3030,6 +3057,16 @@ body {
 .modal-btn.primary:hover {
   transform: translateY(-1px);
   box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+}
+
+/* Yellow SDK Button Styles */
+.modal-btn.primary.yellow-btn {
+  background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-light) 100%);
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+}
+
+.modal-btn.primary.yellow-btn:hover {
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
 }
 
 /* Portfolio Settings */

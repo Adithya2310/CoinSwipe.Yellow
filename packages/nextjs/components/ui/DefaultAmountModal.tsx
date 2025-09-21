@@ -40,15 +40,15 @@ const DefaultAmountModal: React.FC<DefaultAmountModalProps> = ({
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-content yellow-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="modal-title">Set Default Buy Amount</h2>
           <button className="modal-close-btn" onClick={onClose}>×</button>
         </div>
 
         <div className="modal-body">
-          <div className="balance-display">
-            <span className="balance-label">Wallet Balance</span>
+          <div className="balance-display yellow-balance">
+            <span className="balance-label">WALLET BALANCE</span>
             <span className="balance-value">{formatWalletBalance()}</span>
           </div>
 
@@ -58,7 +58,7 @@ const DefaultAmountModal: React.FC<DefaultAmountModalProps> = ({
               <span className="currency-prefix">$</span>
               <input
                 type="number"
-                className="amount-input-modal"
+                className="amount-input-modal yellow-input"
                 value={buyAmount}
                 onChange={(e) => setBuyAmount(parseFloat(e.target.value) || 0)}
                 placeholder="1.00"
@@ -73,7 +73,7 @@ const DefaultAmountModal: React.FC<DefaultAmountModalProps> = ({
             {[0.5, 1.0, 5.0, 10.0].map((amount) => (
               <button
                 key={amount}
-                className={`preset-btn ${buyAmount === amount ? 'active' : ''}`}
+                className={`preset-btn yellow-preset ${buyAmount === amount ? 'active' : ''}`}
                 onClick={() => setBuyAmount(amount)}
               >
                 ${amount.toFixed(amount < 1 ? 2 : 0)}
@@ -81,13 +81,8 @@ const DefaultAmountModal: React.FC<DefaultAmountModalProps> = ({
             ))}
           </div>
         </div>
-        
         <div className="modal-footer">
-          <button 
-            className="modal-btn primary"
-            onClick={handleSetAmount}
-            disabled={buyAmount <= 0}
-          >
+          <button className="modal-btn primary yellow-btn mt-1" onClick={handleSetAmount} disabled={buyAmount <= 0}>
             Save Amount
           </button>
         </div>
