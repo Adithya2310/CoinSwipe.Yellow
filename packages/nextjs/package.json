@@ -24,6 +24,8 @@
     "@uniswap/sdk-core": "~5.8.2",
     "@uniswap/v2-sdk": "~4.6.1",
     "@web3auth/modal": "^10.0.4",
+    "@yellow/sdk": "^latest",
+    "@yellow/nitrolite": "^latest",
     "blo": "~1.2.0",
     "burner-connector": "0.0.16",
     "daisyui": "5.0.9",
@@ -40,6 +42,7 @@
     "usehooks-ts": "~3.1.0",
     "viem": "2.31.1",
     "wagmi": "2.15.6",
+    "ws": "^8.0.0",
     "zustand": "~5.0.0"
   },
   "devDependencies": {
@@ -50,6 +53,7 @@
     "@types/react": "~19.0.7",
     "@types/react-dom": "^19.1.5",
     "@types/socket.io": "^3.0.1",
+    "@types/ws": "^8.5.12",
     "abitype": "1.0.6",
     "autoprefixer": "~10.4.20",
     "bgipfs": "~0.0.12",

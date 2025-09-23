@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from "react";
 import { useWeb3AuthDisconnect, useWeb3AuthUser } from "@web3auth/modal/react";
-import { useAccount } from 'wagmi';
+import { useAccount } from "wagmi";
 
 interface NavigationProps {
   currentPage: string;
@@ -27,11 +27,11 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, onNavigate, isConn
     };
 
     if (isProfileOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isProfileOpen]);
 
@@ -59,16 +59,16 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, onNavigate, isConn
       try {
         await navigator.clipboard.writeText(address);
         // You could add a toast notification here
-        console.log('Address copied to clipboard');
+        console.log("Address copied to clipboard");
       } catch (err) {
-        console.error('Failed to copy address:', err);
+        console.error("Failed to copy address:", err);
       }
     }
     setIsProfileOpen(false);
   };
 
   const formatAddress = (addr: string) => {
-    if (!addr) return '';
+    if (!addr) return "";
     return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
   };
 
@@ -78,21 +78,21 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, onNavigate, isConn
       <nav className="nav-header">
         <div className="nav-logo">
           CoinSwipe
-          <span style={{ fontSize: '0.7rem', opacity: 0.8, marginLeft: '0.5rem' }}>⚡ Yellow</span>
+          <span style={{ fontSize: "0.7rem", opacity: 0.8, marginLeft: "0.5rem" }}>⚡ Yellow</span>
         </div>
-        
+
         {/* Desktop Menu */}
         {isConnected && (
           <div className="nav-menu desktop-menu">
             <button
-              className={`nav-item ${currentPage === 'trending' ? 'active' : ''}`}
-              onClick={() => handleNavigate('trending')}
+              className={`nav-item ${currentPage === "trending" ? "active" : ""}`}
+              onClick={() => handleNavigate("trending")}
             >
               ⚡ Swipe
             </button>
             <button
-              className={`nav-item ${currentPage === 'portfolio' ? 'active' : ''}`}
-              onClick={() => handleNavigate('portfolio')}
+              className={`nav-item ${currentPage === "portfolio" ? "active" : ""}`}
+              onClick={() => handleNavigate("portfolio")}
             >
               💼 Portfolio
             </button>
@@ -103,29 +103,21 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, onNavigate, isConn
         {isConnected && (
           <div className="nav-auth">
             <div className="profile-container" ref={profileRef}>
-              <button
-                className="profile-btn"
-                onClick={toggleProfile}
-                disabled={disconnectLoading}
-              >
+              <button className="profile-btn" onClick={toggleProfile} disabled={disconnectLoading}>
                 <span className="profile-icon">⚡</span>
-                <span className="profile-address desktop-only">{formatAddress(address || '')}</span>
-                <span className="profile-arrow">{isProfileOpen ? '▲' : '▼'}</span>
+                <span className="profile-address desktop-only">{formatAddress(address || "")}</span>
+                <span className="profile-arrow">{isProfileOpen ? "▲" : "▼"}</span>
               </button>
-              
+
               {isProfileOpen && (
                 <div className="profile-dropdown">
                   <button className="profile-dropdown-item" onClick={copyAddress}>
                     <span className="dropdown-icon">📋</span>
                     Copy Address
                   </button>
-                  <button 
-                    className="profile-dropdown-item logout" 
-                    onClick={handleLogout}
-                    disabled={disconnectLoading}
-                  >
+                  <button className="profile-dropdown-item logout" onClick={handleLogout} disabled={disconnectLoading}>
                     <span className="dropdown-icon">↗</span>
-                    {disconnectLoading ? 'Logging out...' : 'Logout'}
+                    {disconnectLoading ? "Logging out..." : "Logout"}
                   </button>
                 </div>
               )}
@@ -139,15 +131,15 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, onNavigate, isConn
         <nav className="mobile-bottom-nav">
           <div className="mobile-nav-items">
             <button
-              className={`mobile-nav-btn ${currentPage === 'trending' ? 'active' : ''}`}
-              onClick={() => handleNavigate('trending')}
+              className={`mobile-nav-btn ${currentPage === "trending" ? "active" : ""}`}
+              onClick={() => handleNavigate("trending")}
             >
               <span className="nav-icon">⚡</span>
               Swipe
             </button>
             <button
-              className={`mobile-nav-btn ${currentPage === 'portfolio' ? 'active' : ''}`}
-              onClick={() => handleNavigate('portfolio')}
+              className={`mobile-nav-btn ${currentPage === "portfolio" ? "active" : ""}`}
+              onClick={() => handleNavigate("portfolio")}
             >
               <span className="nav-icon">💼</span>
               Portfolio

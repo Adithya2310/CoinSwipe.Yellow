@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { supabase } from "./supabase";
 
 /**
  * Token Object Schema (as defined in backendstructure.md)
@@ -11,11 +11,12 @@ export interface TokenObject {
   price: number;
   amount?: number; // Only used in portfolio
   value_usd?: number; // Only used in portfolio
+  value_eth?: number; // Only used in portfolio - ETH value
 }
 
 /**
  * Supabase Service for CoinSwipe Base Network
- * 
+ *
  * This service handles all database operations according to the new schema:
  * - users: address (PK), email, default_amount, created_at
  * - portfolio: user_address (PK), tokens (jsonb), updated_at
@@ -23,19 +24,18 @@ export interface TokenObject {
  * - activities: id (PK), user_address, token (jsonb), action, amount, created_at
  */
 export class SupabaseService {
-  
   /**
    * USER MANAGEMENT
    */
-  
+
   // Create or get user by wallet address
   async createOrGetUser(address: string, defaultAmount: number = 0.01): Promise<any> {
     try {
       // First, try to get existing user
       const { data: existingUser, error: fetchError } = await supabase
-        .from('users')
-        .select('*')
-        .eq('address', address)
+        .from("users")
+        .select("*")
+        .eq("address", address)
         .single();
 
       if (existingUser) {
@@ -43,30 +43,30 @@ export class SupabaseService {
       }
 
       // If user doesn't exist, create new one
-      if (fetchError && fetchError.code === 'PGRST116') {
+      if (fetchError && fetchError.code === "PGRST116") {
         const { data: newUser, error: createError } = await supabase
-          .from('users')
+          .from("users")
           .insert([
             {
               address: address,
-              default_amount: defaultAmount
-            }
+              default_amount: defaultAmount,
+            },
           ])
           .select()
           .single();
 
         if (createError) {
-          console.error('Error creating user:', createError);
+          console.error("Error creating user:", createError);
           return null;
         }
 
         return newUser;
       }
 
-      console.error('Error fetching user:', fetchError);
+      console.error("Error fetching user:", fetchError);
       return null;
     } catch (error) {
-      console.error('Error in createOrGetUser:', error);
+      console.error("Error in createOrGetUser:", error);
       return null;
     }
   }
@@ -74,20 +74,16 @@ export class SupabaseService {
   // Check if user exists without creating
   async getUserByWalletAddress(address: string): Promise<any> {
     try {
-      const { data: user, error } = await supabase
-        .from('users')
-        .select('*')
-        .eq('address', address)
-        .single();
+      const { data: user, error } = await supabase.from("users").select("*").eq("address", address).single();
 
-      if (error && error.code !== 'PGRST116') {
-        console.error('Error fetching user:', error);
+      if (error && error.code !== "PGRST116") {
+        console.error("Error fetching user:", error);
         return null;
       }
 
       return user;
     } catch (error) {
-      console.error('Error in getUserByWalletAddress:', error);
+      console.error("Error in getUserByWalletAddress:", error);
       return null;
     }
   }
@@ -97,33 +93,31 @@ export class SupabaseService {
     try {
       // First try to update existing user
       const { error: updateError } = await supabase
-        .from('users')
+        .from("users")
         .update({ default_amount: defaultAmount })
-        .eq('address', address);
+        .eq("address", address);
 
-      if (updateError && updateError.code === 'PGRST116') {
+      if (updateError && updateError.code === "PGRST116") {
         // User doesn't exist, create new one
-        const { error: insertError } = await supabase
-          .from('users')
-          .insert([
-            {
-              address: address,
-              default_amount: defaultAmount
-            }
-          ]);
+        const { error: insertError } = await supabase.from("users").insert([
+          {
+            address: address,
+            default_amount: defaultAmount,
+          },
+        ]);
 
         if (insertError) {
-          console.error('Error creating user:', insertError);
+          console.error("Error creating user:", insertError);
           return false;
         }
       } else if (updateError) {
-        console.error('Error updating user default amount:', updateError);
+        console.error("Error updating user default amount:", updateError);
         return false;
       }
 
       return true;
     } catch (error) {
-      console.error('Error in updateUserDefaultAmount:', error);
+      console.error("Error in updateUserDefaultAmount:", error);
       return false;
     }
   }
@@ -137,27 +131,27 @@ export class SupabaseService {
     try {
       // Ensure user exists
       await this.createOrGetUser(address);
-      
+
       // Get portfolio
       const { data: portfolio, error } = await supabase
-        .from('portfolio')
-        .select('tokens')
-        .eq('user_address', address)
+        .from("portfolio")
+        .select("tokens")
+        .eq("user_address", address)
         .single();
 
-      if (error && error.code === 'PGRST116') {
+      if (error && error.code === "PGRST116") {
         // Portfolio doesn't exist, return empty array
         return [];
       }
 
       if (error) {
-        console.error('Error fetching portfolio:', error);
+        console.error("Error fetching portfolio:", error);
         return [];
       }
 
       return portfolio?.tokens || [];
     } catch (error) {
-      console.error('Error in getUserPortfolio:', error);
+      console.error("Error in getUserPortfolio:", error);
       return [];
     }
   }
@@ -177,10 +171,10 @@ export class SupabaseService {
       liquidityUsd?: number;
       marketCap?: number;
       fdv?: number;
-      trustLevel?: 'high' | 'medium' | 'low';
+      trustLevel?: "high" | "medium" | "low";
     },
     amount: number,
-    pricePerToken: number
+    pricePerToken: number,
   ): Promise<boolean> {
     try {
       // Ensure user exists
@@ -194,15 +188,16 @@ export class SupabaseService {
         logo: tokenData.iconUrl,
         price: pricePerToken,
         amount: amount,
-        value_usd: amount * pricePerToken
+        value_usd: amount * pricePerToken,
+        value_eth: amount * pricePerToken, // Add ETH value
       };
 
       // Get current portfolio
       const currentPortfolio = await this.getUserPortfolio(address);
-      
+
       // Check if token already exists in portfolio
       const existingTokenIndex = currentPortfolio.findIndex(
-        (token: TokenObject) => token.address === tokenData.contractAddress
+        (token: TokenObject) => token.address === tokenData.contractAddress,
       );
 
       let updatedPortfolio;
@@ -211,13 +206,14 @@ export class SupabaseService {
         const existingToken = currentPortfolio[existingTokenIndex];
         const newAmount = (existingToken.amount || 0) + amount;
         const newValue = newAmount * pricePerToken;
-        
+
         updatedPortfolio = [...currentPortfolio];
         updatedPortfolio[existingTokenIndex] = {
           ...existingToken,
           amount: newAmount,
           value_usd: newValue,
-          price: pricePerToken // Update to latest price
+          value_eth: newValue, // Also update ETH value
+          price: pricePerToken, // Update to latest price
         };
       } else {
         // Add new token
@@ -225,20 +221,21 @@ export class SupabaseService {
       }
 
       // Update portfolio
-      const { error: portfolioError } = await supabase
-        .from('portfolio')
-        .upsert([
+      const { error: portfolioError } = await supabase.from("portfolio").upsert(
+        [
           {
             user_address: address,
             tokens: updatedPortfolio,
-            updated_at: new Date().toISOString()
-          }
-        ], { 
-          onConflict: 'user_address' 
-        });
+            updated_at: new Date().toISOString(),
+          },
+        ],
+        {
+          onConflict: "user_address",
+        },
+      );
 
       if (portfolioError) {
-        console.error('Error updating portfolio:', portfolioError);
+        console.error("Error updating portfolio:", portfolioError);
         return false;
       }
 
@@ -248,28 +245,26 @@ export class SupabaseService {
         name: tokenData.name,
         symbol: tokenData.symbol,
         logo: tokenData.iconUrl,
-        price: pricePerToken
+        price: pricePerToken,
       };
 
-      const { error: activityError } = await supabase
-        .from('activities')
-        .insert([
-          {
-            user_address: address,
-            token: activityToken,
-            action: 'BUY',
-            amount: amount * pricePerToken // Amount in ETH spent
-          }
-        ]);
+      const { error: activityError } = await supabase.from("activities").insert([
+        {
+          user_address: address,
+          token: activityToken,
+          action: "BUY",
+          amount: amount * pricePerToken, // Amount in ETH spent
+        },
+      ]);
 
       if (activityError) {
-        console.error('Error logging activity:', activityError);
+        console.error("Error logging activity:", activityError);
         // Don't fail the transaction for activity logging errors
       }
 
       return true;
     } catch (error) {
-      console.error('Error in addTokenPurchase:', error);
+      console.error("Error in addTokenPurchase:", error);
       return false;
     }
   }
@@ -283,39 +278,42 @@ export class SupabaseService {
     try {
       // Ensure user exists
       await this.createOrGetUser(address);
-      
+
       // Get watchlist
       const { data: watchlist, error } = await supabase
-        .from('watchlist')
-        .select('tokens')
-        .eq('user_address', address)
+        .from("watchlist")
+        .select("tokens")
+        .eq("user_address", address)
         .single();
 
-      if (error && error.code === 'PGRST116') {
+      if (error && error.code === "PGRST116") {
         // Watchlist doesn't exist, return empty array
         return [];
       }
 
       if (error) {
-        console.error('Error fetching watchlist:', error);
+        console.error("Error fetching watchlist:", error);
         return [];
       }
 
       return watchlist?.tokens || [];
     } catch (error) {
-      console.error('Error in getUserWatchlist:', error);
+      console.error("Error in getUserWatchlist:", error);
       return [];
     }
   }
 
   // Add token to watchlist
-  async addToWatchlist(address: string, tokenData: {
-    contractAddress: string;
-    name: string;
-    symbol: string;
-    iconUrl?: string;
-    currentPrice: number;
-  }): Promise<boolean> {
+  async addToWatchlist(
+    address: string,
+    tokenData: {
+      contractAddress: string;
+      name: string;
+      symbol: string;
+      iconUrl?: string;
+      currentPrice: number;
+    },
+  ): Promise<boolean> {
     try {
       // Ensure user exists
       await this.createOrGetUser(address);
@@ -326,16 +324,14 @@ export class SupabaseService {
         name: tokenData.name,
         symbol: tokenData.symbol,
         logo: tokenData.iconUrl,
-        price: tokenData.currentPrice
+        price: tokenData.currentPrice,
       };
 
       // Get current watchlist
       const currentWatchlist = await this.getUserWatchlist(address);
-      
+
       // Check if token already exists
-      const exists = currentWatchlist.some(
-        (token: TokenObject) => token.address === tokenData.contractAddress
-      );
+      const exists = currentWatchlist.some((token: TokenObject) => token.address === tokenData.contractAddress);
 
       if (exists) {
         return true; // Already in watchlist
@@ -345,26 +341,27 @@ export class SupabaseService {
       const updatedWatchlist = [...currentWatchlist, tokenObject];
 
       // Update watchlist
-      const { error } = await supabase
-        .from('watchlist')
-        .upsert([
+      const { error } = await supabase.from("watchlist").upsert(
+        [
           {
             user_address: address,
             tokens: updatedWatchlist,
-            updated_at: new Date().toISOString()
-          }
-        ], { 
-          onConflict: 'user_address' 
-        });
+            updated_at: new Date().toISOString(),
+          },
+        ],
+        {
+          onConflict: "user_address",
+        },
+      );
 
       if (error) {
-        console.error('Error updating watchlist:', error);
+        console.error("Error updating watchlist:", error);
         return false;
       }
 
       return true;
     } catch (error) {
-      console.error('Error in addToWatchlist:', error);
+      console.error("Error in addToWatchlist:", error);
       return false;
     }
   }
@@ -374,29 +371,27 @@ export class SupabaseService {
     try {
       // Get current watchlist
       const currentWatchlist = await this.getUserWatchlist(address);
-      
+
       // Remove token
-      const updatedWatchlist = currentWatchlist.filter(
-        (token: TokenObject) => token.address !== contractAddress
-      );
+      const updatedWatchlist = currentWatchlist.filter((token: TokenObject) => token.address !== contractAddress);
 
       // Update watchlist
       const { error } = await supabase
-        .from('watchlist')
+        .from("watchlist")
         .update({
           tokens: updatedWatchlist,
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
         })
-        .eq('user_address', address);
+        .eq("user_address", address);
 
       if (error) {
-        console.error('Error updating watchlist:', error);
+        console.error("Error updating watchlist:", error);
         return false;
       }
 
       return true;
     } catch (error) {
-      console.error('Error in removeFromWatchlist:', error);
+      console.error("Error in removeFromWatchlist:", error);
       return false;
     }
   }
@@ -410,20 +405,20 @@ export class SupabaseService {
     try {
       // Get user activities
       const { data: activities, error } = await supabase
-        .from('activities')
-        .select('*')
-        .eq('user_address', address)
-        .order('created_at', { ascending: false })
+        .from("activities")
+        .select("*")
+        .eq("user_address", address)
+        .order("created_at", { ascending: false })
         .limit(limit);
 
       if (error) {
-        console.error('Error fetching activities:', error);
+        console.error("Error fetching activities:", error);
         return [];
       }
 
       return activities || [];
     } catch (error) {
-      console.error('Error in getUserActivities:', error);
+      console.error("Error in getUserActivities:", error);
       return [];
     }
   }
@@ -440,7 +435,7 @@ export class SupabaseService {
         return total + (token.value_usd || 0);
       }, 0);
     } catch (error) {
-      console.error('Error calculating portfolio value:', error);
+      console.error("Error calculating portfolio value:", error);
       return 0;
     }
   }

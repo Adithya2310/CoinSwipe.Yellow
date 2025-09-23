@@ -9,7 +9,7 @@ export interface Token {
   liquidity: number;
   marketCap: number;
   fdv: number;
-  trustLevel: 'high' | 'medium' | 'low';
+  trustLevel: "high" | "medium" | "low";
   icon: string;
   color: string;
   category: string;
@@ -40,7 +40,7 @@ export const mockTokens: Token[] = [
     id: "safemoon",
     name: "SafeMoon Inu",
     symbol: "SMINU",
-    price: 0.000000,
+    price: 0.0,
     priceChange24h: 156.78,
     liquidity: 45000,
     marketCap: 2400000,
@@ -48,7 +48,7 @@ export const mockTokens: Token[] = [
     trustLevel: "high",
     icon: "🐕",
     color: "#f59e0b",
-    category: "meme"
+    category: "meme",
   },
   {
     id: "pepecoin",
@@ -62,7 +62,7 @@ export const mockTokens: Token[] = [
     trustLevel: "medium",
     icon: "🐸",
     color: "#10b981",
-    category: "meme"
+    category: "meme",
   },
   {
     id: "moondog",
@@ -76,7 +76,7 @@ export const mockTokens: Token[] = [
     trustLevel: "high",
     icon: "🌙",
     color: "#6366f1",
-    category: "meme"
+    category: "meme",
   },
   {
     id: "shibamax",
@@ -90,7 +90,7 @@ export const mockTokens: Token[] = [
     trustLevel: "medium",
     icon: "🔥",
     color: "#ef4444",
-    category: "meme"
+    category: "meme",
   },
 
   // Risky Degens
@@ -106,7 +106,7 @@ export const mockTokens: Token[] = [
     trustLevel: "low",
     icon: "🚀",
     color: "#dc2626",
-    category: "risky"
+    category: "risky",
   },
   {
     id: "degen2",
@@ -120,7 +120,7 @@ export const mockTokens: Token[] = [
     trustLevel: "low",
     icon: "💎",
     color: "#7c2d12",
-    category: "risky"
+    category: "risky",
   },
   {
     id: "degen3",
@@ -134,7 +134,7 @@ export const mockTokens: Token[] = [
     trustLevel: "low",
     icon: "🦍",
     color: "#991b1b",
-    category: "risky"
+    category: "risky",
   },
 
   // Newly Launched
@@ -150,7 +150,7 @@ export const mockTokens: Token[] = [
     trustLevel: "medium",
     icon: "🌱",
     color: "#059669",
-    category: "new"
+    category: "new",
   },
   {
     id: "new2",
@@ -164,7 +164,7 @@ export const mockTokens: Token[] = [
     trustLevel: "high",
     icon: "🚀",
     color: "#0d9488",
-    category: "new"
+    category: "new",
   },
   {
     id: "new3",
@@ -178,7 +178,7 @@ export const mockTokens: Token[] = [
     trustLevel: "high",
     icon: "⭐",
     color: "#10b981",
-    category: "new"
+    category: "new",
   },
 
   // Blue Chips
@@ -194,7 +194,7 @@ export const mockTokens: Token[] = [
     trustLevel: "high",
     icon: "🔷",
     color: "#2563eb",
-    category: "blue"
+    category: "blue",
   },
   {
     id: "blue2",
@@ -208,7 +208,7 @@ export const mockTokens: Token[] = [
     trustLevel: "high",
     icon: "📈",
     color: "#1d4ed8",
-    category: "blue"
+    category: "blue",
   },
   {
     id: "blue3",
@@ -222,7 +222,7 @@ export const mockTokens: Token[] = [
     trustLevel: "high",
     icon: "🛡️",
     color: "#3b82f6",
-    category: "blue"
+    category: "blue",
   },
 
   // AI Analyzed
@@ -238,7 +238,7 @@ export const mockTokens: Token[] = [
     trustLevel: "high",
     icon: "🤖",
     color: "#7c3aed",
-    category: "ai"
+    category: "ai",
   },
   {
     id: "ai2",
@@ -252,13 +252,13 @@ export const mockTokens: Token[] = [
     trustLevel: "medium",
     icon: "🧠",
     color: "#8b5cf6",
-    category: "ai"
+    category: "ai",
   },
   {
     id: "ai3",
     name: "Smart Algorithm",
     symbol: "SMART",
-    price: 0.7890,
+    price: 0.789,
     priceChange24h: 34.56,
     liquidity: 1230000,
     marketCap: 15600000,
@@ -266,8 +266,8 @@ export const mockTokens: Token[] = [
     trustLevel: "high",
     icon: "⚡",
     color: "#a855f7",
-    category: "ai"
-  }
+    category: "ai",
+  },
 ];
 
 // Categories data
@@ -278,7 +278,7 @@ export const categories: Category[] = [
     description: "Popular and trending meme tokens on ICP",
     icon: "⭐",
     iconClass: "meme",
-    tokens: mockTokens.filter(t => t.category === "meme")
+    tokens: mockTokens.filter(t => t.category === "meme"),
   },
   {
     id: "risky",
@@ -286,7 +286,7 @@ export const categories: Category[] = [
     description: "High risk, high reward tokens",
     icon: "💀",
     iconClass: "risky",
-    tokens: mockTokens.filter(t => t.category === "risky")
+    tokens: mockTokens.filter(t => t.category === "risky"),
   },
   {
     id: "new",
@@ -294,7 +294,7 @@ export const categories: Category[] = [
     description: "Recently launched tokens on Base Network",
     icon: "🚀",
     iconClass: "new",
-    tokens: mockTokens.filter(t => t.category === "new")
+    tokens: mockTokens.filter(t => t.category === "new"),
   },
   {
     id: "blue",
@@ -302,7 +302,7 @@ export const categories: Category[] = [
     description: "Established and trusted ICP tokens",
     icon: "⭐",
     iconClass: "blue",
-    tokens: mockTokens.filter(t => t.category === "blue")
+    tokens: mockTokens.filter(t => t.category === "blue"),
   },
   {
     id: "ai",
@@ -310,8 +310,8 @@ export const categories: Category[] = [
     description: "AI-recommended tokens based on ICP data",
     icon: "🧠",
     iconClass: "ai",
-    tokens: mockTokens.filter(t => t.category === "ai")
-  }
+    tokens: mockTokens.filter(t => t.category === "ai"),
+  },
 ];
 
 // Mock portfolio data
@@ -320,30 +320,30 @@ export const mockPortfolio: PortfolioItem[] = [
     tokenId: "safemoon",
     token: mockTokens[0],
     amount: 1000000,
-    value: 25.50,
-    purchasePrice: 20.00,
-    change: 27.5
+    value: 25.5,
+    purchasePrice: 20.0,
+    change: 27.5,
   },
   {
     tokenId: "blue1",
     token: mockTokens.find(t => t.id === "blue1")!,
     amount: 5.2,
-    value: 64.20,
-    purchasePrice: 58.00,
-    change: 10.7
+    value: 64.2,
+    purchasePrice: 58.0,
+    change: 10.7,
   },
   {
     tokenId: "ai1",
     token: mockTokens.find(t => t.id === "ai1")!,
     amount: 85.6,
     value: 39.08,
-    purchasePrice: 42.00,
-    change: -6.95
-  }
+    purchasePrice: 42.0,
+    change: -6.95,
+  },
 ];
 
 // User balance
-export const mockUserBalance = 129.00;
+export const mockUserBalance = 129.0;
 
 // Default buy amount
-export const defaultBuyAmount = 1.00;
+export const defaultBuyAmount = 1.0;

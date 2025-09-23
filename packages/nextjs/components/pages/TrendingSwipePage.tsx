@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
-import { useAccount, useBalance } from 'wagmi';
-import { formatUnits } from 'viem';
-import { realTimeService, TrendingToken, PriceUpdate } from '../services/realTimeService';
-
+import React, { useEffect, useRef, useState } from "react";
+import { PriceUpdate, TrendingToken, realTimeService } from "../services/realTimeService";
+import { formatUnits } from "viem";
+import { useAccount, useBalance } from "wagmi";
 
 interface TrendingSwipePageProps {
   onNavigate: (page: string) => void;
@@ -14,11 +13,17 @@ interface TrendingSwipePageProps {
   hasDefaultAmount?: boolean;
 }
 
-const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTokenPurchase, buyAmount, onUpdateDefaultAmount, hasDefaultAmount = true }) => {
+const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({
+  onNavigate,
+  onTokenPurchase,
+  buyAmount,
+  onUpdateDefaultAmount,
+  hasDefaultAmount = true,
+}) => {
   // Wallet integration
   const { address } = useAccount();
   const { data: balance, isLoading: balanceLoading } = useBalance({ address });
-  
+
   // State management
   const [currentToken, setCurrentToken] = useState<any>(null);
   const [nextToken, setNextToken] = useState<any>(null); // Preload next token
@@ -27,10 +32,10 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
   const [error, setError] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
   const [showToast, setShowToast] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
+  const [toastMessage, setToastMessage] = useState("");
   const [showCopyToast, setShowCopyToast] = useState(false);
   // Removed default amount modal - users can set amount in portfolio page
-  
+
   // Touch/Swipe state
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
@@ -62,19 +67,18 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
         if (firstToken) {
           const uiToken = realTimeService.transformTokenForUI(firstToken);
           setCurrentToken(uiToken);
-          
+
           // Subscribe to price updates
           subscribeToCurrentToken(firstToken.pairAddress);
-          
+
           // Preload next token for smooth swipes
           preloadNextToken();
         } else {
-          setError('No trending tokens available');
+          setError("No trending tokens available");
         }
-
       } catch (err) {
-        console.error('Failed to initialize real-time service:', err);
-        setError('Failed to connect to real-time data');
+        console.error("Failed to initialize real-time service:", err);
+        setError("Failed to connect to real-time data");
       } finally {
         setLoading(false);
       }
@@ -96,12 +100,12 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
 
   /**
    * Subscribe to Price Updates for Current Token
-   * 
+   *
    * Implements the WebSocket architecture:
    * 1. Unsubscribe from previous token (close old connection)
    * 2. Subscribe to new token (open new connection)
    * 3. Server will emit price updates every 2 seconds for this token only
-   * 
+   *
    * @param pairAddress - Token pair address to subscribe to
    */
   const subscribeToCurrentToken = (pairAddress: string) => {
@@ -129,14 +133,14 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
       // Only process updates for the currently subscribed token
       if (update.pairAddress === pairAddress && isSubscriptionActive.current) {
         console.log(`💰 Price update received for ${pairAddress}: $${update.priceUsd}`);
-        
+
         setCurrentToken((prev: any) => {
           if (!prev || prev.pairAddress !== pairAddress) return prev;
-          
+
           return {
             ...prev,
             price: parseFloat(update.priceUsd),
-            priceChange24h: update.priceChange24h
+            priceChange24h: update.priceChange24h,
           };
         });
       }
@@ -147,7 +151,7 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
 
   /**
    * Preload Next Token
-   * 
+   *
    * Preloads the next token for smooth transitions
    */
   const preloadNextToken = () => {
@@ -169,36 +173,36 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
 
   /**
    * Load Next Token and Switch Subscription
-   * 
+   *
    * When user swipes, this function:
    * 1. Uses preloaded token for immediate display
    * 2. Switches WebSocket subscription (old closed, new opened)
    * 3. Preloads the next token for future swipes
    */
   const loadNextToken = () => {
-    console.log('👆 User swiped - loading next token...');
-    
+    console.log("👆 User swiped - loading next token...");
+
     if (swipeLoading) return; // Prevent multiple rapid swipes
-    
+
     setSwipeLoading(true);
-    
+
     // Mark current subscription as inactive
     isSubscriptionActive.current = false;
-    
+
     if (nextToken) {
       console.log(`🔄 Switching to token: ${nextToken.symbol} (${nextToken.pairAddress})`);
-      
+
       // Use preloaded token for immediate display
       setCurrentToken(nextToken);
-      
+
       // Switch WebSocket subscription (architecture requirement)
       subscribeToCurrentToken(nextToken.pairAddress);
-      
+
       // Preload next token for future swipes
       preloadNextToken();
     } else {
-      console.log('📝 No preloaded token, fetching new one...');
-      
+      console.log("📝 No preloaded token, fetching new one...");
+
       const freshToken = realTimeService.getNextToken();
       if (freshToken) {
         const uiToken = realTimeService.transformTokenForUI(freshToken);
@@ -218,7 +222,7 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
         });
       }
     }
-    
+
     // Reset swipe loading after a short delay
     setTimeout(() => setSwipeLoading(false), 300);
   };
@@ -235,27 +239,27 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
     if (currentToken && walletBalance >= buyAmount) {
       try {
         setSwipeLoading(true);
-        setToastMessage('Processing transaction...');
+        setToastMessage("Processing transaction...");
         setShowToast(true);
-        
+
         await onTokenPurchase(currentToken, buyAmount);
-        
+
         setToastMessage(`Successfully bought ${buyAmount.toFixed(4)} ETH worth of ${currentToken.name}!`);
         setShowToast(true);
         setTimeout(() => setShowToast(false), 3000);
-        
+
         // Load next token
         loadNextToken();
       } catch (error: any) {
-        console.error('Token purchase failed:', error);
-        
-        let errorMessage = 'Transaction failed. Please try again.';
-        if (error.message?.includes('User rejected')) {
-          errorMessage = 'Transaction cancelled by user.';
-        } else if (error.message?.includes('insufficient funds')) {
-          errorMessage = 'Insufficient funds for transaction.';
+        console.error("Token purchase failed:", error);
+
+        let errorMessage = "Transaction failed. Please try again.";
+        if (error.message?.includes("User rejected")) {
+          errorMessage = "Transaction cancelled by user.";
+        } else if (error.message?.includes("insufficient funds")) {
+          errorMessage = "Insufficient funds for transaction.";
         }
-        
+
         setToastMessage(errorMessage);
         setShowToast(true);
         setTimeout(() => setShowToast(false), 3000);
@@ -277,8 +281,8 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
   };
 
   const formatWalletBalance = () => {
-    if (balanceLoading) return 'Loading...';
-    if (!balance) return '0.00 ETH';
+    if (balanceLoading) return "Loading...";
+    if (!balance) return "0.00 ETH";
 
     const balanceValue = parseFloat(formatUnits(balance.value, balance.decimals));
     return `${balanceValue.toFixed(4)} ETH`;
@@ -302,7 +306,7 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
     if (!isDragging) return;
     const offset = currentX - startX;
     const threshold = 100;
-    
+
     if (Math.abs(offset) > threshold) {
       if (offset > 0) {
         handleSwipeRight();
@@ -310,7 +314,7 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
         handleSwipeLeft();
       }
     }
-    
+
     setIsDragging(false);
     setCardOffset(0);
     setStartX(0);
@@ -334,7 +338,7 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
     if (!isDragging) return;
     const offset = currentX - startX;
     const threshold = 100;
-    
+
     if (Math.abs(offset) > threshold) {
       if (offset > 0) {
         handleSwipeRight();
@@ -342,7 +346,7 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
         handleSwipeLeft();
       }
     }
-    
+
     setIsDragging(false);
     setCardOffset(0);
     setStartX(0);
@@ -352,17 +356,17 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
   const getCardStyle = () => {
     const rotation = cardOffset * 0.05; // Reduced rotation for more subtle effect
     const scale = Math.max(0.95, 1 - Math.abs(cardOffset) * 0.0005); // Slight scale effect
-    
+
     return {
       transform: `translateX(${cardOffset}px) rotate(${rotation}deg) scale(${scale})`,
-      transition: isDragging ? 'none' : 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+      transition: isDragging ? "none" : "transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
       zIndex: isDragging ? 10 : 1,
     };
   };
 
   const getSwipeIndicator = () => {
     if (Math.abs(cardOffset) < 50) return null;
-    
+
     if (cardOffset > 50) {
       return (
         <div className="swipe-indicator buy">
@@ -468,8 +472,6 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
         </div>
       )}
 
-
-
       {/* Swipe Container */}
       <div className="swipe-container">
         <div className="swipe-instructions">
@@ -480,7 +482,7 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
         {/* Token Card */}
         <div className="swipe-card-container">
           {getSwipeIndicator()}
-          <div 
+          <div
             ref={cardRef}
             className="swipe-card"
             style={getCardStyle()}
@@ -501,7 +503,7 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
                   <span className="token-emoji-compact">{currentToken.icon}</span>
                 )}
               </div>
-              
+
               <div className="token-info-compact">
                 <h2 className="token-name-compact" title={currentToken.name}>
                   {currentToken.name}
@@ -511,13 +513,13 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
                 </p>
                 <div className={`trust-badge-compact ${currentToken.trustLevel}`}>
                   <span className="trust-icon">
-                    {currentToken.trustLevel === 'high' && '🟢'}
-                    {currentToken.trustLevel === 'medium' && '🟡'}
-                    {currentToken.trustLevel === 'low' && '🔴'}
+                    {currentToken.trustLevel === "high" && "🟢"}
+                    {currentToken.trustLevel === "medium" && "🟡"}
+                    {currentToken.trustLevel === "low" && "🔴"}
                   </span>
-                  {currentToken.trustLevel === 'high' && 'High Trust'}
-                  {currentToken.trustLevel === 'medium' && 'Medium Trust'}
-                  {currentToken.trustLevel === 'low' && 'Low Trust'}
+                  {currentToken.trustLevel === "high" && "High Trust"}
+                  {currentToken.trustLevel === "medium" && "Medium Trust"}
+                  {currentToken.trustLevel === "low" && "Low Trust"}
                 </div>
               </div>
             </div>
@@ -526,8 +528,8 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
             <div className="price-section-compact">
               <div className="price-main">
                 <div className="token-price-compact">{formatPrice(currentToken.price)}</div>
-                <div className={`price-change-compact ${currentToken.priceChange24h >= 0 ? 'positive' : 'negative'}`}>
-                  <span className="change-arrow">{currentToken.priceChange24h >= 0 ? '↗' : '↘'}</span>
+                <div className={`price-change-compact ${currentToken.priceChange24h >= 0 ? "positive" : "negative"}`}>
+                  <span className="change-arrow">{currentToken.priceChange24h >= 0 ? "↗" : "↘"}</span>
                   <span className="change-percentage">{Math.abs(currentToken.priceChange24h).toFixed(2)}%</span>
                 </div>
               </div>
@@ -559,14 +561,13 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
               <span className="address-label-compact">CONTRACT ADDRESS</span>
               <div className="address-container-compact">
                 <span className="address-text-compact">
-                  {currentToken.pairAddress ? 
-                    `${currentToken.pairAddress.slice(0, 6)}...${currentToken.pairAddress.slice(-4)}` : 
-                    'Loading...'
-                  }
+                  {currentToken.pairAddress
+                    ? `${currentToken.pairAddress.slice(0, 6)}...${currentToken.pairAddress.slice(-4)}`
+                    : "Loading..."}
                 </span>
-                <button 
+                <button
                   className="copy-button-compact"
-                  onClick={(e) => {
+                  onClick={e => {
                     e.stopPropagation();
                     if (currentToken.pairAddress) {
                       navigator.clipboard.writeText(currentToken.pairAddress);
@@ -582,14 +583,10 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
 
             {/* Action Buttons - New */}
             <div className="action-buttons-compact">
-              <button className="action-btn-compact website-btn">
-                🌐 Website
-              </button>
-              <button className="action-btn-compact dexscreener-btn">
-                📊 DexScreener
-              </button>
+              <button className="action-btn-compact website-btn">🌐 Website</button>
+              <button className="action-btn-compact dexscreener-btn">📊 DexScreener</button>
             </div>
-            
+
             {/* Live Indicator - Compact */}
             <div className="live-indicator-compact">
               <span className="live-dot-compact"></span>
@@ -605,8 +602,6 @@ const TrendingSwipePage: React.FC<TrendingSwipePageProps> = ({ onNavigate, onTok
           </div>
         </div>
       </div>
-
-
     </div>
   );
 };

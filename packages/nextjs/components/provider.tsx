@@ -1,15 +1,18 @@
 "use client";
 
 // IMP START - Setup Web3Auth Provider
-import { Web3AuthProvider, type Web3AuthContextConfig } from "@web3auth/modal/react";
+import React from "react";
+import { YellowSDKProvider, YellowWebSocketProvider } from "./yellow";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CustomChainConfig, IWeb3AuthState, WEB3AUTH_NETWORK } from "@web3auth/modal";
+import { type Web3AuthContextConfig, Web3AuthProvider } from "@web3auth/modal/react";
 // IMP END - Setup Web3Auth Provider
 // IMP START - Setup Wagmi Provider
 import { WagmiProvider } from "@web3auth/modal/react/wagmi";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import React from "react";
-import type { Chain } from 'viem';
-import { base, baseSepolia, hardhat } from "wagmi/chains";
+import { Toaster } from "react-hot-toast";
+import type { Chain } from "viem";
+import { baseSepolia, hardhat } from "wagmi/chains";
+
 // IMP END - Setup Wagmi Provider
 
 // IMP START - Dashboard Registration
@@ -24,11 +27,11 @@ if (!clientId) {
 // IMP START - Setup Wagmi Provider
 const queryClient = new QueryClient();
 // IMP END - Setup Wagmi Provider
- 
+
 export const viemToWeb3AuthChain = (chain: Chain): CustomChainConfig => {
   // Use localhost for hardhat network
   const rpcTarget = chain.id === 31337 ? "http://localhost:8545" : chain.rpcUrls.default.http[0];
-  
+
   return {
     chainNamespace: "eip155",
     chainId: `0x${chain.id.toString(16)}`, // hex string
@@ -48,22 +51,27 @@ const hardhatConfig = viemToWeb3AuthChain(hardhat);
 
 // IMP START - Config
 const web3AuthContextConfig: Web3AuthContextConfig = {
-    web3AuthOptions: {
-      clientId,
-      web3AuthNetwork: WEB3AUTH_NETWORK.SAPPHIRE_DEVNET,
-      chains: [hardhatConfig, baseSepoliaConfig],
-      defaultChainId: hardhatConfig.chainId, // Default to hardhat for testing
-        // IMP START - SSR
-      ssr: true,
-      // IMP END - SSR
-    }
-  };
+  web3AuthOptions: {
+    clientId,
+    web3AuthNetwork: WEB3AUTH_NETWORK.SAPPHIRE_DEVNET,
+    chains: [hardhatConfig, baseSepoliaConfig],
+    defaultChainId: hardhatConfig.chainId, // Default to hardhat for testing
+    // IMP START - SSR
+    ssr: true,
+    // IMP END - SSR
+  },
+};
 // IMP END - Config
 
 // IMP START - SSR
-export default function Provider({ children, web3authInitialState }: 
-  { children: React.ReactNode, web3authInitialState: IWeb3AuthState | undefined }) {
-// IMP END - SSR
+export default function Provider({
+  children,
+  web3authInitialState,
+}: {
+  children: React.ReactNode;
+  web3authInitialState: IWeb3AuthState | undefined;
+}) {
+  // IMP END - SSR
   return (
     // IMP START - Setup Web3Auth Provider
     // IMP START - SSR
@@ -73,7 +81,12 @@ export default function Provider({ children, web3authInitialState }:
       {/* // IMP START - Setup Wagmi Provider */}
       <QueryClientProvider client={queryClient}>
         <WagmiProvider>
-        {children}
+          <YellowSDKProvider>
+            <YellowWebSocketProvider>
+              {children}
+              <Toaster />
+            </YellowWebSocketProvider>
+          </YellowSDKProvider>
         </WagmiProvider>
       </QueryClientProvider>
       {/*// IMP END - Setup Wagmi Provider */}
