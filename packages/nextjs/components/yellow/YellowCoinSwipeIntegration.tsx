@@ -1,17 +1,16 @@
 /**
  * Yellow CoinSwipe Integration
- * 
+ *
  * This component replaces the traditional CoinSwipeIntegration.tsx with Yellow SDK
  * state channel-based trading for instant, low-cost transactions.
  */
-
-import React from 'react';
-import { useAccount } from 'wagmi';
-import { parseEther, parseUnits, formatUnits } from 'viem';
-import { useYellowSDK, useYellowSwap } from './YellowSDKProvider';
-import { useYellowTransactionManager, YellowSwapParams } from './YellowTransactionManager';
-import { useYellowWebSocket } from './YellowWebSocket';
-import { toast } from 'react-hot-toast';
+import React from "react";
+import { useYellowSDK, useYellowSwap } from "./YellowSDKProvider";
+import { YellowSwapParams, useYellowTransactionManager } from "./YellowTransactionManager";
+import { useYellowWebSocket } from "./YellowWebSocket";
+import { toast } from "react-hot-toast";
+import { formatUnits, parseEther, parseUnits } from "viem";
+import { useAccount } from "wagmi";
 
 // Yellow Network contract addresses (Base compatible)
 export const YELLOW_CONTRACTS = {
@@ -45,17 +44,17 @@ export function useYellowCoinSwipeIntegration() {
    * This replaces the multi-step ETH -> WETH -> Token process
    */
   const buyToken = async (params: YellowSwapInterface) => {
-    if (!address) throw new Error('Wallet not connected');
-    if (!isConnected) throw new Error('Yellow SDK not connected');
-    if (!isReady) throw new Error('Yellow SDK not ready');
+    if (!address) throw new Error("Wallet not connected");
+    if (!isConnected) throw new Error("Yellow SDK not connected");
+    if (!isReady) throw new Error("Yellow SDK not ready");
 
     const { tokenAddress, amount, slippageTolerance = 2 } = params;
 
-    console.log('🟡 Starting Yellow SDK buy:', {
+    console.log("🟡 Starting Yellow SDK buy:", {
       tokenAddress,
       amount,
       slippageTolerance,
-      activeChannels: activeChannels.length
+      activeChannels: activeChannels.length,
     });
 
     try {
@@ -66,14 +65,14 @@ export function useYellowCoinSwipeIntegration() {
         amountIn: amount,
         slippageTolerance,
         tokenInDecimals: 18,
-        tokenOutDecimals: 18 // TODO: Get actual token decimals
+        tokenOutDecimals: 18, // TODO: Get actual token decimals
       };
 
       // Execute swap through Yellow SDK state channels
       const result = await executeSwap(swapParams);
 
-      console.log('🟡 Yellow SDK buy completed:', result);
-      
+      console.log("🟡 Yellow SDK buy completed:", result);
+
       // Show success notification
       toast.success(`🟡 Instant swap completed! ${amount} ETH → tokens`);
 
@@ -81,15 +80,14 @@ export function useYellowCoinSwipeIntegration() {
         transactionId: result.transactionId,
         hash: result.hash,
         status: result.status,
-        timestamp: result.timestamp
+        timestamp: result.timestamp,
       };
-
     } catch (error: any) {
-      console.error('🔴 Yellow SDK buy failed:', error);
-      
+      console.error("🔴 Yellow SDK buy failed:", error);
+
       // Show error notification
       toast.error(`Yellow SDK swap failed: ${error.message}`);
-      
+
       throw error;
     }
   };
@@ -99,17 +97,17 @@ export function useYellowCoinSwipeIntegration() {
    * This replaces the multi-step Token -> WETH -> ETH process
    */
   const sellToken = async (params: YellowSellInterface) => {
-    if (!address) throw new Error('Wallet not connected');
-    if (!isConnected) throw new Error('Yellow SDK not connected');
-    if (!isReady) throw new Error('Yellow SDK not ready');
+    if (!address) throw new Error("Wallet not connected");
+    if (!isConnected) throw new Error("Yellow SDK not connected");
+    if (!isReady) throw new Error("Yellow SDK not ready");
 
     const { tokenAddress, amount, percentage, slippageTolerance = 2 } = params;
 
-    console.log('🟡 Starting Yellow SDK sell:', {
+    console.log("🟡 Starting Yellow SDK sell:", {
       tokenAddress,
       amount,
       percentage,
-      slippageTolerance
+      slippageTolerance,
     });
 
     try {
@@ -123,14 +121,14 @@ export function useYellowCoinSwipeIntegration() {
         amountIn: sellAmount,
         slippageTolerance,
         tokenInDecimals: 18, // TODO: Get actual token decimals
-        tokenOutDecimals: 18
+        tokenOutDecimals: 18,
       };
 
       // Execute swap through Yellow SDK state channels
       const result = await executeSwap(swapParams);
 
-      console.log('🟡 Yellow SDK sell completed:', result);
-      
+      console.log("🟡 Yellow SDK sell completed:", result);
+
       // Show success notification
       toast.success(`🟡 Instant sell completed! ${sellAmount} tokens → ETH`);
 
@@ -138,15 +136,14 @@ export function useYellowCoinSwipeIntegration() {
         transactionId: result.transactionId,
         hash: result.hash,
         status: result.status,
-        timestamp: result.timestamp
+        timestamp: result.timestamp,
       };
-
     } catch (error: any) {
-      console.error('🔴 Yellow SDK sell failed:', error);
-      
+      console.error("🔴 Yellow SDK sell failed:", error);
+
       // Show error notification
       toast.error(`Yellow SDK sell failed: ${error.message}`);
-      
+
       throw error;
     }
   };
@@ -155,8 +152,8 @@ export function useYellowCoinSwipeIntegration() {
    * Get token balance using Yellow SDK
    */
   const getTokenBalance = async (tokenAddress?: string): Promise<bigint> => {
-    if (!isConnected) throw new Error('Yellow SDK not connected');
-    
+    if (!isConnected) throw new Error("Yellow SDK not connected");
+
     return await getBalance(tokenAddress);
   };
 
@@ -165,19 +162,19 @@ export function useYellowCoinSwipeIntegration() {
     buyToken,
     sellToken,
     getTokenBalance,
-    
+
     // State
     isProcessing,
     isReady: isReady && wsConnected,
     isConnected,
-    
+
     // Yellow SDK specific
     activeChannels: activeChannels.length,
     wsConnected,
-    
+
     // Compatibility with existing code
     isMining: isProcessing, // Alias for compatibility
-    coinSwipeContract: { address: YELLOW_CONTRACTS.YELLOW_ROUTER } // Mock for compatibility
+    coinSwipeContract: { address: YELLOW_CONTRACTS.YELLOW_ROUTER }, // Mock for compatibility
   };
 }
 
@@ -187,45 +184,45 @@ export function useYellowCoinSwipeIntegration() {
  */
 export function YellowCoinSwipeStatus() {
   const { isReady, isConnected, activeChannels, wsConnected, isProcessing } = useYellowCoinSwipeIntegration();
-  
+
   return (
     <div className="p-4 bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-lg">
       <h3 className="font-bold mb-2 text-yellow-800">🟡 Yellow SDK Integration Status</h3>
       <div className="space-y-1 text-sm">
-        <div className={`flex items-center gap-2 ${isReady ? 'text-green-600' : 'text-red-600'}`}>
-          <span>{isReady ? '✅' : '❌'}</span>
-          <span>Yellow SDK Ready: {isReady ? 'Yes' : 'No'}</span>
+        <div className={`flex items-center gap-2 ${isReady ? "text-green-600" : "text-red-600"}`}>
+          <span>{isReady ? "✅" : "❌"}</span>
+          <span>Yellow SDK Ready: {isReady ? "Yes" : "No"}</span>
         </div>
-        
-        <div className={`flex items-center gap-2 ${isConnected ? 'text-green-600' : 'text-red-600'}`}>
-          <span>{isConnected ? '🟢' : '🔴'}</span>
-          <span>State Channels: {isConnected ? 'Connected' : 'Disconnected'}</span>
+
+        <div className={`flex items-center gap-2 ${isConnected ? "text-green-600" : "text-red-600"}`}>
+          <span>{isConnected ? "🟢" : "🔴"}</span>
+          <span>State Channels: {isConnected ? "Connected" : "Disconnected"}</span>
         </div>
-        
-        <div className={`flex items-center gap-2 ${wsConnected ? 'text-green-600' : 'text-red-600'}`}>
-          <span>{wsConnected ? '📡' : '📵'}</span>
-          <span>WebSocket: {wsConnected ? 'Connected' : 'Disconnected'}</span>
+
+        <div className={`flex items-center gap-2 ${wsConnected ? "text-green-600" : "text-red-600"}`}>
+          <span>{wsConnected ? "📡" : "📵"}</span>
+          <span>WebSocket: {wsConnected ? "Connected" : "Disconnected"}</span>
         </div>
-        
+
         <div className="text-yellow-700">
           <span>🔗 Active Channels: {activeChannels}</span>
         </div>
-        
+
         <div className="text-yellow-700">
           <span>🌐 Network: Yellow Network (Base Compatible)</span>
         </div>
-        
+
         <div className="text-yellow-700">
           <span>⚡ Protocol: Nitrolite (ERC-7824)</span>
         </div>
-        
+
         {isProcessing && (
           <div className="text-blue-600 animate-pulse">
             <span>🔄 Processing Transaction...</span>
           </div>
         )}
       </div>
-      
+
       {!isReady && (
         <div className="mt-3 p-2 bg-yellow-100 border border-yellow-300 rounded text-xs text-yellow-800">
           💡 <strong>Benefits of Yellow SDK:</strong>
@@ -248,7 +245,7 @@ export function YellowPerformanceComparison() {
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-4">
       <h3 className="font-bold mb-3 text-gray-900">⚡ Performance Comparison</h3>
-      
+
       <div className="grid grid-cols-2 gap-4 text-sm">
         <div className="space-y-2">
           <h4 className="font-semibold text-red-600">❌ Traditional DEX</h4>
@@ -260,7 +257,7 @@ export function YellowPerformanceComparison() {
             <li>• Manual confirmations</li>
           </ul>
         </div>
-        
+
         <div className="space-y-2">
           <h4 className="font-semibold text-green-600">✅ Yellow SDK</h4>
           <ul className="space-y-1 text-gray-600">
@@ -272,7 +269,7 @@ export function YellowPerformanceComparison() {
           </ul>
         </div>
       </div>
-      
+
       <div className="mt-4 p-3 bg-gradient-to-r from-yellow-100 to-green-100 rounded-lg">
         <p className="text-sm font-medium text-gray-800">
           🚀 <strong>Result:</strong> 50x faster transactions, 90% lower costs, Web2-like user experience
@@ -281,4 +278,3 @@ export function YellowPerformanceComparison() {
     </div>
   );
 }
-

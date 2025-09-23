@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from 'react';
-import { useAccount, useBalance } from "wagmi";
+import React, { useState } from "react";
 import { formatUnits } from "viem";
+import { useAccount, useBalance } from "wagmi";
 
 interface AccountBalanceProps {
   onDepositClick: () => void;
@@ -15,7 +15,7 @@ const AccountBalance: React.FC<AccountBalanceProps> = ({ onDepositClick }) => {
   const formatBalance = (value: bigint, decimals: number, symbol: string) => {
     const formatted = formatUnits(value, decimals);
     const numericValue = parseFloat(formatted);
-    
+
     // Show balance in a more readable format
     if (numericValue >= 1000) {
       return `${(numericValue / 1000).toFixed(2)}K ${symbol}`;
@@ -30,7 +30,7 @@ const AccountBalance: React.FC<AccountBalanceProps> = ({ onDepositClick }) => {
     if (isLoading) return "Loading...";
     if (error) return "Error loading balance";
     if (!balanceData?.value) return "0.00 ETH";
-    
+
     return formatBalance(balanceData.value, balanceData.decimals, balanceData.symbol);
   };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import { useWeb3AuthConnect, useWeb3AuthUser } from "@web3auth/modal/react";
 
 interface LandingPageProps {
@@ -20,50 +20,36 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, userBalance, onUp
 
   const handleSetAmount = () => {
     onUpdateDefaultAmount(buyAmount);
-    onNavigate('trending');
+    onNavigate("trending");
   };
 
   return (
     <div className="landing-page">
       {/* Hero Section */}
-      <h1 className="hero-title">
-        Discover Crypto Like Never Before With CoinSwipe
-      </h1>
+      <h1 className="hero-title">Discover Crypto Like Never Before With CoinSwipe</h1>
       <p className="hero-subtitle">
-        Powered by Yellow SDK for instant, low-cost trading on Base Network. 
-        Experience lightning-fast swaps with state channel technology.
+        Powered by Yellow SDK for instant, low-cost trading on Base Network. Experience lightning-fast swaps with state
+        channel technology.
       </p>
 
       {/* Login/Settings Card */}
       <div className="login-card">
         {!isConnected ? (
           <>
-            <button
-              className="login-btn"
-              onClick={handleLogin}
-              disabled={connectLoading}
-            >
-              {connectLoading ? (
-                <>Connecting...</>
-              ) : (
-                <>Connect Wallet</>
-              )}
+            <button className="login-btn" onClick={handleLogin} disabled={connectLoading}>
+              {connectLoading ? <>Connecting...</> : <>Connect Wallet</>}
             </button>
-            {connectError && (
-              <div className="error">{connectError.message}</div>
-            )}
+            {connectError && <div className="error">{connectError.message}</div>}
           </>
         ) : (
           <div className="amount-input-section">
             <div className="auth-status">✓ Connected to Yellow Network on Base</div>
-            <label className="amount-label">
-              Default Buy Amount (In Dollars)
-            </label>
+            <label className="amount-label">Default Buy Amount (In Dollars)</label>
             <input
               type="number"
               className="amount-input"
               value={buyAmount}
-              onChange={(e) => setBuyAmount(parseFloat(e.target.value) || 0)}
+              onChange={e => setBuyAmount(parseFloat(e.target.value) || 0)}
               placeholder="0.1"
               step="0.01"
               min="0.01"

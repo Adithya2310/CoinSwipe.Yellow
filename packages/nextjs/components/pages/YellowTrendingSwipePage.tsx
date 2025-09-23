@@ -1,12 +1,16 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
-import { useAccount, useBalance } from 'wagmi';
-import { formatUnits } from 'viem';
-import { yellowRealTimeService, YellowToken, YellowPriceUpdate } from '../services/yellowRealTimeService';
-import { useYellowCoinSwipeIntegration, YellowCoinSwipeStatus, YellowPerformanceComparison } from '../yellow/YellowCoinSwipeIntegration';
-import { useYellowWebSocket, useYellowPrices } from '../yellow/YellowWebSocket';
-import { YellowConnectionStatus } from '../yellow/YellowWebSocket';
+import React, { useEffect, useRef, useState } from "react";
+import { YellowPriceUpdate, YellowToken, yellowRealTimeService } from "../services/yellowRealTimeService";
+import {
+  YellowCoinSwipeStatus,
+  YellowPerformanceComparison,
+  useYellowCoinSwipeIntegration,
+} from "../yellow/YellowCoinSwipeIntegration";
+import { useYellowPrices, useYellowWebSocket } from "../yellow/YellowWebSocket";
+import { YellowConnectionStatus } from "../yellow/YellowWebSocket";
+import { formatUnits } from "viem";
+import { useAccount, useBalance } from "wagmi";
 
 interface YellowTrendingSwipePageProps {
   onNavigate: (page: string) => void;
@@ -16,22 +20,22 @@ interface YellowTrendingSwipePageProps {
   hasDefaultAmount?: boolean;
 }
 
-const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({ 
-  onNavigate, 
-  onTokenPurchase, 
-  buyAmount, 
-  onUpdateDefaultAmount, 
-  hasDefaultAmount = true 
+const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
+  onNavigate,
+  onTokenPurchase,
+  buyAmount,
+  onUpdateDefaultAmount,
+  hasDefaultAmount = true,
 }) => {
   // Wallet integration
   const { address } = useAccount();
   const { data: balance, isLoading: balanceLoading } = useBalance({ address });
-  
+
   // Yellow SDK integration
   const { isReady, isProcessing, activeChannels, wsConnected } = useYellowCoinSwipeIntegration();
   const { isConnected: yellowConnected } = useYellowWebSocket();
   const { prices, isConnected: pricesConnected } = useYellowPrices([]);
-  
+
   // State management
   const [currentToken, setCurrentToken] = useState<any>(null);
   const [nextToken, setNextToken] = useState<any>(null); // Preload next token
@@ -39,9 +43,9 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
   const [swipeLoading, setSwipeLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showToast, setShowToast] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
+  const [toastMessage, setToastMessage] = useState("");
   const [showCopyToast, setShowCopyToast] = useState(false);
-  
+
   // Touch/Swipe state
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
@@ -60,37 +64,36 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
       try {
         setLoading(true);
         setError(null);
-        
-        console.log('🟡 Initializing Yellow Network service...');
-        
+
+        console.log("🟡 Initializing Yellow Network service...");
+
         // Initialize Yellow Network connection
         await yellowRealTimeService.initializeConnection();
-        
+
         // Fetch trending tokens from Yellow Network
         await yellowRealTimeService.fetchTrendingTokens();
-        
+
         // Load first token
         const firstToken = yellowRealTimeService.getNextToken();
         if (firstToken) {
           const uiToken = yellowRealTimeService.transformTokenForUI(firstToken);
           setCurrentToken(uiToken);
-          console.log('🟡 Loaded first token:', uiToken.symbol);
-          
+          console.log("🟡 Loaded first token:", uiToken.symbol);
+
           // Subscribe to price updates
           subscribeToTokenUpdates(firstToken.address);
-          
+
           // Preload next token
           const preloadToken = yellowRealTimeService.getNextToken();
           if (preloadToken) {
             setNextToken(yellowRealTimeService.transformTokenForUI(preloadToken));
           }
         } else {
-          setError('No trending tokens available from Yellow Network');
+          setError("No trending tokens available from Yellow Network");
         }
-        
       } catch (err) {
-        console.error('🔴 Failed to initialize Yellow Network service:', err);
-        setError('Failed to connect to Yellow Network. Please check your connection.');
+        console.error("🔴 Failed to initialize Yellow Network service:", err);
+        setError("Failed to connect to Yellow Network. Please check your connection.");
       } finally {
         setLoading(false);
       }
@@ -115,7 +118,7 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
     }
 
     // Subscribe to new token
-    console.log('🟡 Subscribing to Yellow Network updates for:', tokenAddress);
+    console.log("🟡 Subscribing to Yellow Network updates for:", tokenAddress);
     yellowRealTimeService.subscribeToToken(tokenAddress);
     currentSubscribedToken.current = tokenAddress;
     isSubscriptionActive.current = true;
@@ -123,8 +126,8 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
     // Listen for price updates
     priceUpdateUnsubscribe.current = yellowRealTimeService.onPriceUpdate((update: YellowPriceUpdate) => {
       if (update.tokenAddress === tokenAddress && currentToken) {
-        console.log('🟡 Received Yellow Network price update:', update);
-        
+        console.log("🟡 Received Yellow Network price update:", update);
+
         // Update current token with new price data
         setCurrentToken((prevToken: any) => ({
           ...prevToken,
@@ -132,7 +135,7 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
           priceChange24h: update.priceChange24h,
           volume24h: update.volume24h,
           liquidity: update.liquidity,
-          lastUpdated: update.timestamp
+          lastUpdated: update.timestamp,
         }));
       }
     });
@@ -141,35 +144,34 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
   // Handle swipe left (skip token)
   const handleSwipeLeft = async () => {
     if (swipeLoading || isProcessing) return;
-    
-    console.log('👈 Swipe left - skipping token:', currentToken?.symbol);
+
+    console.log("👈 Swipe left - skipping token:", currentToken?.symbol);
     await loadNextToken();
   };
 
   // Handle swipe right (buy token) - Yellow SDK instant purchase
   const handleSwipeRight = async () => {
     if (swipeLoading || isProcessing || !currentToken) return;
-    
-    console.log('👉 Swipe right - buying token:', currentToken.symbol);
-    
+
+    console.log("👉 Swipe right - buying token:", currentToken.symbol);
+
     try {
       setSwipeLoading(true);
-      
+
       // Show immediate feedback for Yellow SDK
-      showToastMessage(`🟡 Processing instant purchase of ${currentToken.symbol}...`, 'info');
-      
+      showToastMessage(`🟡 Processing instant purchase of ${currentToken.symbol}...`, "info");
+
       // Call the Yellow SDK purchase function
       await onTokenPurchase(currentToken, buyAmount);
-      
+
       // Show success message
-      showToastMessage(`🟡 Instantly purchased ${buyAmount} ETH worth of ${currentToken.symbol}!`, 'success');
-      
+      showToastMessage(`🟡 Instantly purchased ${buyAmount} ETH worth of ${currentToken.symbol}!`, "success");
+
       // Load next token
       await loadNextToken();
-      
     } catch (error: any) {
-      console.error('🔴 Yellow SDK purchase failed:', error);
-      showToastMessage(`Failed to purchase ${currentToken.symbol}: ${error.message}`, 'error');
+      console.error("🔴 Yellow SDK purchase failed:", error);
+      showToastMessage(`Failed to purchase ${currentToken.symbol}: ${error.message}`, "error");
     } finally {
       setSwipeLoading(false);
     }
@@ -178,16 +180,16 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
   // Load next token from Yellow Network
   const loadNextToken = async () => {
     try {
-      console.log('🟡 Loading next token from Yellow Network...');
-      
+      console.log("🟡 Loading next token from Yellow Network...");
+
       // Use preloaded token if available
       if (nextToken) {
         setCurrentToken(nextToken);
-        console.log('🟡 Using preloaded token:', nextToken.symbol);
-        
+        console.log("🟡 Using preloaded token:", nextToken.symbol);
+
         // Subscribe to updates for new token
         subscribeToTokenUpdates(nextToken.contractAddress);
-        
+
         // Preload next token
         const preloadToken = yellowRealTimeService.getNextToken();
         if (preloadToken) {
@@ -202,9 +204,9 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
           const uiToken = yellowRealTimeService.transformTokenForUI(token);
           setCurrentToken(uiToken);
           subscribeToTokenUpdates(token.address);
-          console.log('🟡 Loaded next token:', uiToken.symbol);
+          console.log("🟡 Loaded next token:", uiToken.symbol);
         } else {
-          console.warn('🟡 No more tokens available, refreshing...');
+          console.warn("🟡 No more tokens available, refreshing...");
           await yellowRealTimeService.refreshTokens();
           const refreshedToken = yellowRealTimeService.getNextToken();
           if (refreshedToken) {
@@ -215,30 +217,33 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
         }
       }
     } catch (error) {
-      console.error('🔴 Error loading next token:', error);
-      setError('Failed to load next token from Yellow Network');
+      console.error("🔴 Error loading next token:", error);
+      setError("Failed to load next token from Yellow Network");
     }
   };
 
   // Show toast message
-  const showToastMessage = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
+  const showToastMessage = (message: string, type: "success" | "error" | "info" = "info") => {
     setToastMessage(message);
     setShowToast(true);
-    setTimeout(() => {
-      setShowToast(false);
-    }, type === 'success' ? 4000 : 3000);
+    setTimeout(
+      () => {
+        setShowToast(false);
+      },
+      type === "success" ? 4000 : 3000,
+    );
   };
 
   // Copy contract address
   const copyContractAddress = async () => {
     if (!currentToken?.contractAddress) return;
-    
+
     try {
       await navigator.clipboard.writeText(currentToken.contractAddress);
       setShowCopyToast(true);
       setTimeout(() => setShowCopyToast(false), 2000);
     } catch (error) {
-      console.error('Failed to copy address:', error);
+      console.error("Failed to copy address:", error);
     }
   };
 
@@ -261,10 +266,10 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
   const handleTouchEnd = () => {
     if (!isDragging || swipeLoading || isProcessing) return;
     setIsDragging(false);
-    
+
     const offset = currentX - startX;
     const threshold = 100; // Minimum swipe distance
-    
+
     if (Math.abs(offset) > threshold) {
       if (offset > 0) {
         handleSwipeRight(); // Swipe right = buy
@@ -272,7 +277,7 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
         handleSwipeLeft(); // Swipe left = skip
       }
     }
-    
+
     // Reset card position
     setCardOffset(0);
   };
@@ -295,10 +300,10 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
   const handleMouseUp = () => {
     if (!isDragging || swipeLoading || isProcessing) return;
     setIsDragging(false);
-    
+
     const offset = currentX - startX;
     const threshold = 100;
-    
+
     if (Math.abs(offset) > threshold) {
       if (offset > 0) {
         handleSwipeRight();
@@ -306,7 +311,7 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
         handleSwipeLeft();
       }
     }
-    
+
     setCardOffset(0);
   };
 
@@ -328,25 +333,29 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
     if (price < 0.01) {
       return price.toExponential(2);
     }
-    return price.toLocaleString(undefined, { 
-      minimumFractionDigits: 2, 
-      maximumFractionDigits: 6 
+    return price.toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 6,
     });
   };
 
   // Format percentage change
   const formatPercentage = (change: number): string => {
-    const sign = change >= 0 ? '+' : '';
+    const sign = change >= 0 ? "+" : "";
     return `${sign}${change.toFixed(2)}%`;
   };
 
   // Get trust level color
   const getTrustColor = (level: string): string => {
     switch (level) {
-      case 'high': return 'text-green-600 bg-green-100';
-      case 'medium': return 'text-yellow-600 bg-yellow-100';
-      case 'low': return 'text-red-600 bg-red-100';
-      default: return 'text-gray-600 bg-gray-100';
+      case "high":
+        return "text-green-600 bg-green-100";
+      case "medium":
+        return "text-yellow-600 bg-yellow-100";
+      case "low":
+        return "text-red-600 bg-red-100";
+      default:
+        return "text-gray-600 bg-gray-100";
     }
   };
 
@@ -359,11 +368,15 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
           <h2 className="text-xl font-semibold text-gray-700 mb-2">🟡 Connecting to Yellow Network</h2>
           <p className="text-gray-600">Loading trending tokens with state channel support...</p>
           <div className="mt-4 space-y-2">
-            <div className={`text-sm px-3 py-1 rounded-full ${isReady ? 'text-green-700 bg-green-100' : 'text-yellow-700 bg-yellow-100'}`}>
-              Yellow SDK: {isReady ? 'Ready' : 'Initializing...'}
+            <div
+              className={`text-sm px-3 py-1 rounded-full ${isReady ? "text-green-700 bg-green-100" : "text-yellow-700 bg-yellow-100"}`}
+            >
+              Yellow SDK: {isReady ? "Ready" : "Initializing..."}
             </div>
-            <div className={`text-sm px-3 py-1 rounded-full ${wsConnected ? 'text-green-700 bg-green-100' : 'text-yellow-700 bg-yellow-100'}`}>
-              WebSocket: {wsConnected ? 'Connected' : 'Connecting...'}
+            <div
+              className={`text-sm px-3 py-1 rounded-full ${wsConnected ? "text-green-700 bg-green-100" : "text-yellow-700 bg-yellow-100"}`}
+            >
+              WebSocket: {wsConnected ? "Connected" : "Connecting..."}
             </div>
           </div>
         </div>
@@ -414,9 +427,7 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
               <p className="text-sm text-gray-600">Instant state channel trading</p>
             </div>
             <div className="text-right">
-              <div className="text-sm font-medium text-gray-900">
-                {buyAmount} ETH
-              </div>
+              <div className="text-sm font-medium text-gray-900">{buyAmount} ETH</div>
               <div className="text-xs text-gray-500">per swipe</div>
             </div>
           </div>
@@ -435,11 +446,11 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
           <div
             ref={cardRef}
             className={`bg-white rounded-2xl shadow-lg p-6 transform transition-transform duration-200 ${
-              isDragging ? '' : 'hover:scale-105'
+              isDragging ? "" : "hover:scale-105"
             }`}
             style={{
-              transform: `translateX(${cardOffset}px) ${isDragging ? 'rotate(' + (cardOffset * 0.1) + 'deg)' : ''}`,
-              opacity: isDragging ? Math.max(0.7, 1 - Math.abs(cardOffset) * 0.002) : 1
+              transform: `translateX(${cardOffset}px) ${isDragging ? "rotate(" + cardOffset * 0.1 + "deg)" : ""}`,
+              opacity: isDragging ? Math.max(0.7, 1 - Math.abs(cardOffset) * 0.002) : 1,
             }}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
@@ -454,7 +465,10 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
                 {currentToken.imageUrl ? (
                   <img src={currentToken.imageUrl} alt={currentToken.symbol} className="w-12 h-12 rounded-full" />
                 ) : (
-                  <div className="w-12 h-12 rounded-full flex items-center justify-center text-2xl" style={{ backgroundColor: currentToken.color + '20' }}>
+                  <div
+                    className="w-12 h-12 rounded-full flex items-center justify-center text-2xl"
+                    style={{ backgroundColor: currentToken.color + "20" }}
+                  >
                     {currentToken.icon}
                   </div>
                 )}
@@ -471,12 +485,12 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
             {/* Price Info */}
             <div className="mb-4">
               <div className="flex items-baseline space-x-2">
-                <span className="text-2xl font-bold text-gray-900">
-                  ${formatPrice(currentToken.price)}
-                </span>
-                <span className={`text-sm font-medium ${
-                  currentToken.priceChange24h >= 0 ? 'text-green-600' : 'text-red-600'
-                }`}>
+                <span className="text-2xl font-bold text-gray-900">${formatPrice(currentToken.price)}</span>
+                <span
+                  className={`text-sm font-medium ${
+                    currentToken.priceChange24h >= 0 ? "text-green-600" : "text-red-600"
+                  }`}
+                >
                   {formatPercentage(currentToken.priceChange24h)}
                 </span>
               </div>
@@ -508,15 +522,11 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
             <div className="grid grid-cols-2 gap-4 mb-4">
               <div>
                 <p className="text-xs text-gray-500">Liquidity</p>
-                <p className="text-sm font-semibold text-gray-900">
-                  ${(currentToken.liquidity / 1000000).toFixed(1)}M
-                </p>
+                <p className="text-sm font-semibold text-gray-900">${(currentToken.liquidity / 1000000).toFixed(1)}M</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500">Market Cap</p>
-                <p className="text-sm font-semibold text-gray-900">
-                  ${(currentToken.marketCap / 1000000).toFixed(1)}M
-                </p>
+                <p className="text-sm font-semibold text-gray-900">${(currentToken.marketCap / 1000000).toFixed(1)}M</p>
               </div>
             </div>
 
@@ -544,7 +554,7 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
                 disabled={swipeLoading || isProcessing}
                 className="flex-1 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white py-3 px-4 rounded-xl font-medium transition-colors disabled:opacity-50"
               >
-                {swipeLoading || isProcessing ? '⏳ Processing...' : '🟡 Buy Instantly'}
+                {swipeLoading || isProcessing ? "⏳ Processing..." : "🟡 Buy Instantly"}
               </button>
             </div>
           </div>
@@ -552,19 +562,19 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
           {/* Swipe indicators */}
           {isDragging && (
             <>
-              <div className={`absolute top-1/2 left-4 transform -translate-y-1/2 transition-opacity ${
-                cardOffset > 50 ? 'opacity-100' : 'opacity-30'
-              }`}>
-                <div className="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium">
-                  🟡 BUY
-                </div>
+              <div
+                className={`absolute top-1/2 left-4 transform -translate-y-1/2 transition-opacity ${
+                  cardOffset > 50 ? "opacity-100" : "opacity-30"
+                }`}
+              >
+                <div className="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium">🟡 BUY</div>
               </div>
-              <div className={`absolute top-1/2 right-4 transform -translate-y-1/2 transition-opacity ${
-                cardOffset < -50 ? 'opacity-100' : 'opacity-30'
-              }`}>
-                <div className="bg-gray-500 text-white px-3 py-1 rounded-full text-sm font-medium">
-                  SKIP
-                </div>
+              <div
+                className={`absolute top-1/2 right-4 transform -translate-y-1/2 transition-opacity ${
+                  cardOffset < -50 ? "opacity-100" : "opacity-30"
+                }`}
+              >
+                <div className="bg-gray-500 text-white px-3 py-1 rounded-full text-sm font-medium">SKIP</div>
               </div>
             </>
           )}
@@ -588,7 +598,7 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
 
         {/* Portfolio Button */}
         <button
-          onClick={() => onNavigate('portfolio')}
+          onClick={() => onNavigate("portfolio")}
           className="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 px-4 rounded-xl font-medium transition-colors"
         >
           📊 View Portfolio
@@ -616,4 +626,3 @@ const YellowTrendingSwipePage: React.FC<YellowTrendingSwipePageProps> = ({
 };
 
 export default YellowTrendingSwipePage;
-

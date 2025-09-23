@@ -1,14 +1,14 @@
-import { useChainId, useSwitchChain } from 'wagmi'
+import { useChainId, useSwitchChain } from "wagmi";
 
 export function SwitchChain() {
-  const chainId = useChainId()
-  const { chains, switchChain, error } = useSwitchChain()
+  const chainId = useChainId();
+  const { chains, switchChain, error } = useSwitchChain();
 
   return (
     <div>
       <h2>Switch Chain</h2>
       <h3>Connected to {chainId}</h3>
-      {chains.map((chain) => (
+      {chains.map(chain => (
         <button
           disabled={chainId === chain.id}
           key={chain.id}
@@ -22,5 +22,5 @@ export function SwitchChain() {
 
       {error?.message}
     </div>
-  )
+  );
 }

@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from "react";
+import { Activity } from "../../lib/supabase";
+import { supabaseService } from "../../lib/supabaseService";
 import { useAccount } from "wagmi";
-import { supabaseService } from '../../lib/supabaseService';
-import { Activity } from '../../lib/supabase';
 
 interface ActivityPageProps {
   onNavigate: (page: string) => void;
@@ -18,17 +18,17 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
     if (address) {
       loadUserActivities();
     }
-  }, [address]);
+  }, [address, loadUserActivities]);
 
   const loadUserActivities = async () => {
     if (!address) return;
-    
+
     setIsLoading(true);
     try {
       const activityData = await supabaseService.getUserActivities(address, 100);
       setActivities(activityData);
     } catch (error) {
-      console.error('Error loading activities:', error);
+      console.error("Error loading activities:", error);
     } finally {
       setIsLoading(false);
     }
@@ -36,7 +36,7 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleDateString() + " " + date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
   const formatPrice = (price: number) => {
@@ -76,7 +76,7 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
       <div className="activity-header">
         <h1 className="activity-title">Transaction History</h1>
         <p className="activity-subtitle">
-          {activities.length} transaction{activities.length !== 1 ? 's' : ''}
+          {activities.length} transaction{activities.length !== 1 ? "s" : ""}
         </p>
       </div>
 
@@ -84,25 +84,23 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
       <div className="activity-list">
         {activities.length === 0 ? (
           <div className="activity-empty">
-            <div style={{ textAlign: 'center', padding: '40px' }}>
-              <h3 style={{ marginBottom: '16px', color: 'var(--text-white)' }}>
-                No transactions yet
-              </h3>
-              <p style={{ color: 'var(--text-gray)', marginBottom: '24px' }}>
+            <div style={{ textAlign: "center", padding: "40px" }}>
+              <h3 style={{ marginBottom: "16px", color: "var(--text-white)" }}>No transactions yet</h3>
+              <p style={{ color: "var(--text-gray)", marginBottom: "24px" }}>
                 Start swiping to make your first investment!
               </p>
-              <div style={{ fontSize: '48px', marginBottom: '16px' }}>📈</div>
+              <div style={{ fontSize: "48px", marginBottom: "16px" }}>📈</div>
               <button
-                onClick={() => onNavigate('trending')}
+                onClick={() => onNavigate("trending")}
                 style={{
-                  background: 'var(--primary-purple)',
-                  color: 'white',
-                  border: 'none',
-                  padding: '12px 24px',
-                  borderRadius: '12px',
-                  fontSize: '16px',
+                  background: "var(--primary-purple)",
+                  color: "white",
+                  border: "none",
+                  padding: "12px 24px",
+                  borderRadius: "12px",
+                  fontSize: "16px",
                   fontWeight: 600,
-                  cursor: 'pointer'
+                  cursor: "pointer",
                 }}
               >
                 Start Trading
@@ -110,35 +108,32 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
             </div>
           </div>
         ) : (
-          activities.map((activity) => (
+          activities.map(activity => (
             <div key={activity.id} className="activity-item">
               <div className="activity-icon">
-                <div 
+                <div
                   className={`activity-type-badge ${activity.activity_type || activity.action?.toLowerCase()}`}
                   style={{
-                    backgroundColor: (activity.activity_type || activity.action?.toLowerCase()) === 'buy' ? '#10b981' : '#ef4444',
-                    color: 'white',
-                    padding: '4px 8px',
-                    borderRadius: '6px',
-                    fontSize: '12px',
+                    backgroundColor:
+                      (activity.activity_type || activity.action?.toLowerCase()) === "buy" ? "#10b981" : "#ef4444",
+                    color: "white",
+                    padding: "4px 8px",
+                    borderRadius: "6px",
+                    fontSize: "12px",
                     fontWeight: 600,
-                    textTransform: 'uppercase'
+                    textTransform: "uppercase",
                   }}
                 >
                   {activity.activity_type || activity.action?.toLowerCase()}
                 </div>
               </div>
-              
+
               <div className="activity-info">
                 <div className="activity-token">
-                  <div className="activity-token-name">
-                    {activity.token?.name || 'Unknown Token'}
-                  </div>
-                  <div className="activity-token-symbol">
-                    {activity.token?.symbol || 'UNK'}
-                  </div>
+                  <div className="activity-token-name">{activity.token?.name || "Unknown Token"}</div>
+                  <div className="activity-token-symbol">{activity.token?.symbol || "UNK"}</div>
                 </div>
-                
+
                 <div className="activity-details">
                   <div className="activity-amount">
                     {formatAmount(activity.amount)} {activity.token?.symbol}
@@ -148,14 +143,10 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
                   </div>
                 </div>
               </div>
-              
+
               <div className="activity-value">
-                <div className="activity-total">
-                  ${(activity.total_value || activity.amount || 0).toFixed(2)}
-                </div>
-                <div className="activity-date">
-                  {formatDate(activity.created_at)}
-                </div>
+                <div className="activity-total">${(activity.total_value || activity.amount || 0).toFixed(2)}</div>
+                <div className="activity-date">{formatDate(activity.created_at)}</div>
               </div>
             </div>
           ))
@@ -165,45 +156,50 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
       {/* Activity Summary */}
       {activities.length > 0 && (
         <div className="activity-summary">
-          <h3 style={{ 
-            color: 'var(--text-white)', 
-            marginBottom: '20px',
-            textAlign: 'center'
-          }}>
+          <h3
+            style={{
+              color: "var(--text-white)",
+              marginBottom: "20px",
+              textAlign: "center",
+            }}
+          >
             Summary
           </h3>
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, 1fr)',
-            gap: '20px'
-          }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ color: 'var(--text-muted)', marginBottom: '8px' }}>
-                Total Invested
-              </div>
-              <div style={{ 
-                color: 'var(--text-white)', 
-                fontSize: '24px',
-                fontWeight: 700
-              }}>
-                ${activities
-                  .filter(a => (a.activity_type || a.action?.toLowerCase()) === 'buy')
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(2, 1fr)",
+              gap: "20px",
+            }}
+          >
+            <div style={{ textAlign: "center" }}>
+              <div style={{ color: "var(--text-muted)", marginBottom: "8px" }}>Total Invested</div>
+              <div
+                style={{
+                  color: "var(--text-white)",
+                  fontSize: "24px",
+                  fontWeight: 700,
+                }}
+              >
+                $
+                {activities
+                  .filter(a => (a.activity_type || a.action?.toLowerCase()) === "buy")
                   .reduce((sum, a) => sum + (a.total_value || a.amount || 0), 0)
                   .toFixed(2)}
               </div>
             </div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ color: 'var(--text-muted)', marginBottom: '8px' }}>
-                Transactions
-              </div>
-              <div style={{ 
-                color: 'var(--text-white)', 
-                fontSize: '24px',
-                fontWeight: 700
-              }}>
-                {activities.filter(a => (a.activity_type || a.action?.toLowerCase()) === 'buy').length} Buy
-                {activities.filter(a => (a.activity_type || a.action?.toLowerCase()) === 'sell').length > 0 && 
-                  ` • ${activities.filter(a => (a.activity_type || a.action?.toLowerCase()) === 'sell').length} Sell`}
+            <div style={{ textAlign: "center" }}>
+              <div style={{ color: "var(--text-muted)", marginBottom: "8px" }}>Transactions</div>
+              <div
+                style={{
+                  color: "var(--text-white)",
+                  fontSize: "24px",
+                  fontWeight: 700,
+                }}
+              >
+                {activities.filter(a => (a.activity_type || a.action?.toLowerCase()) === "buy").length} Buy
+                {activities.filter(a => (a.activity_type || a.action?.toLowerCase()) === "sell").length > 0 &&
+                  ` • ${activities.filter(a => (a.activity_type || a.action?.toLowerCase()) === "sell").length} Sell`}
               </div>
             </div>
           </div>

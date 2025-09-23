@@ -1,14 +1,13 @@
 /**
  * Yellow Transaction Manager
- * 
+ *
  * Handles all transaction-related operations for Yellow SDK,
  * including swap execution, transaction monitoring, and error handling.
  */
-
-import React, { useState, useCallback } from 'react';
-import { parseEther, parseUnits, formatUnits } from 'viem';
-import { useYellowSDK } from './YellowSDKProvider';
-import { toast } from 'react-hot-toast';
+import React, { useCallback, useState } from "react";
+import { useYellowSDK } from "./YellowSDKProvider";
+import { toast } from "react-hot-toast";
+import { formatUnits, parseEther, parseUnits } from "viem";
 
 export interface YellowSwapParams {
   tokenIn: string;
@@ -22,7 +21,7 @@ export interface YellowSwapParams {
 export interface YellowTransactionResult {
   transactionId: string;
   hash?: string;
-  status: 'pending' | 'confirmed' | 'failed';
+  status: "pending" | "confirmed" | "failed";
   timestamp: number;
   gasUsed?: bigint;
   amountOut?: bigint;
@@ -31,16 +30,16 @@ export interface YellowTransactionResult {
 export interface YellowTransactionManagerHook {
   // Swap functions
   executeSwap: (params: YellowSwapParams) => Promise<YellowTransactionResult>;
-  
+
   // Transaction state
   isProcessing: boolean;
   lastTransaction: YellowTransactionResult | null;
   transactionHistory: YellowTransactionResult[];
-  
+
   // Error handling
   error: string | null;
   clearError: () => void;
-  
+
   // Utility functions
   estimateSwapOutput: (params: YellowSwapParams) => Promise<bigint>;
   calculateMinOutput: (expectedOutput: bigint, slippage: number) => bigint;
@@ -48,7 +47,7 @@ export interface YellowTransactionManagerHook {
 
 export function useYellowTransactionManager(): YellowTransactionManagerHook {
   const { executeSwap: sdkExecuteSwap, isConnected, getBalance } = useYellowSDK();
-  
+
   // State
   const [isProcessing, setIsProcessing] = useState(false);
   const [lastTransaction, setLastTransaction] = useState<YellowTransactionResult | null>(null);
@@ -64,7 +63,7 @@ export function useYellowTransactionManager(): YellowTransactionManagerHook {
     // For now, return a mock estimate
     const { amountIn, tokenInDecimals = 18 } = params;
     const amountInWei = parseUnits(amountIn.toString(), tokenInDecimals);
-    
+
     // Mock calculation: assume 1:1000 ratio for demonstration
     const mockRate = 1000n;
     return amountInWei * mockRate;
@@ -76,88 +75,92 @@ export function useYellowTransactionManager(): YellowTransactionManagerHook {
     return expectedOutput - slippageAmount;
   }, []);
 
-  const executeSwap = useCallback(async (params: YellowSwapParams): Promise<YellowTransactionResult> => {
-    if (!isConnected) {
-      throw new Error('Yellow SDK not connected');
-    }
+  const executeSwap = useCallback(
+    async (params: YellowSwapParams): Promise<YellowTransactionResult> => {
+      if (!isConnected) {
+        throw new Error("Yellow SDK not connected");
+      }
 
-    const {
-      tokenIn,
-      tokenOut,
-      amountIn,
-      slippageTolerance = 2,
-      tokenInDecimals = 18,
-      tokenOutDecimals = 18
-    } = params;
-
-    setIsProcessing(true);
-    setError(null);
-
-    try {
-      console.log('🟡 Starting Yellow SDK swap:', {
+      const {
         tokenIn,
         tokenOut,
         amountIn,
-        slippageTolerance
-      });
+        slippageTolerance = 2,
+        tokenInDecimals = 18,
+        tokenOutDecimals = 18,
+      } = params;
 
-      // Convert amount to wei
-      const amountInWei = parseUnits(amountIn.toString(), tokenInDecimals);
+      setIsProcessing(true);
+      setError(null);
 
-      // Estimate expected output
-      const expectedOutput = await estimateSwapOutput(params);
-      const minAmountOut = calculateMinOutput(expectedOutput, slippageTolerance);
+      try {
+        console.log("🟡 Starting Yellow SDK swap:", {
+          tokenIn,
+          tokenOut,
+          amountIn,
+          slippageTolerance,
+        });
 
-      console.log('🟡 Swap estimation:', {
-        amountInWei: amountInWei.toString(),
-        expectedOutput: expectedOutput.toString(),
-        minAmountOut: minAmountOut.toString()
-      });
+        // Convert amount to wei
+        const amountInWei = parseUnits(amountIn.toString(), tokenInDecimals);
 
-      // Execute swap through Yellow SDK
-      const sdkParams = {
-        tokenIn,
-        tokenOut,
-        amountIn: amountInWei,
-        minAmountOut,
-        slippageTolerance
-      };
+        // Estimate expected output
+        const expectedOutput = await estimateSwapOutput(params);
+        const minAmountOut = calculateMinOutput(expectedOutput, slippageTolerance);
 
-      const transaction = await sdkExecuteSwap(sdkParams);
+        console.log("🟡 Swap estimation:", {
+          amountInWei: amountInWei.toString(),
+          expectedOutput: expectedOutput.toString(),
+          minAmountOut: minAmountOut.toString(),
+        });
 
-      // Convert to our result format
-      const result: YellowTransactionResult = {
-        transactionId: transaction.id,
-        hash: transaction.hash,
-        status: transaction.status,
-        timestamp: transaction.timestamp,
-        gasUsed: transaction.gasUsed,
-        amountOut: expectedOutput // TODO: Get actual amount from transaction result
-      };
+        // Execute swap through Yellow SDK
+        const sdkParams = {
+          tokenIn,
+          tokenOut,
+          amountIn: amountInWei,
+          minAmountOut,
+          slippageTolerance,
+        };
 
-      // Update state
-      setLastTransaction(result);
-      setTransactionHistory(prev => [result, ...prev.slice(0, 9)]); // Keep last 10 transactions
+        const transaction = await sdkExecuteSwap(sdkParams);
 
-      // Show success notification
-      toast.success(`Swap executed successfully! ${formatUnits(amountInWei, tokenInDecimals)} → ${formatUnits(expectedOutput, tokenOutDecimals)}`);
+        // Convert to our result format
+        const result: YellowTransactionResult = {
+          transactionId: transaction.id,
+          hash: transaction.hash,
+          status: transaction.status,
+          timestamp: transaction.timestamp,
+          gasUsed: transaction.gasUsed,
+          amountOut: expectedOutput, // TODO: Get actual amount from transaction result
+        };
 
-      console.log('🟡 Swap completed:', result);
-      return result;
+        // Update state
+        setLastTransaction(result);
+        setTransactionHistory(prev => [result, ...prev.slice(0, 9)]); // Keep last 10 transactions
 
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Swap failed';
-      setError(errorMessage);
-      
-      // Show error notification
-      toast.error(`Swap failed: ${errorMessage}`);
-      
-      console.error('🔴 Swap failed:', err);
-      throw err;
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [isConnected, sdkExecuteSwap, estimateSwapOutput, calculateMinOutput]);
+        // Show success notification
+        toast.success(
+          `Swap executed successfully! ${formatUnits(amountInWei, tokenInDecimals)} → ${formatUnits(expectedOutput, tokenOutDecimals)}`,
+        );
+
+        console.log("🟡 Swap completed:", result);
+        return result;
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : "Swap failed";
+        setError(errorMessage);
+
+        // Show error notification
+        toast.error(`Swap failed: ${errorMessage}`);
+
+        console.error("🔴 Swap failed:", err);
+        throw err;
+      } finally {
+        setIsProcessing(false);
+      }
+    },
+    [isConnected, sdkExecuteSwap, estimateSwapOutput, calculateMinOutput],
+  );
 
   return {
     executeSwap,
@@ -167,7 +170,7 @@ export function useYellowTransactionManager(): YellowTransactionManagerHook {
     error,
     clearError,
     estimateSwapOutput,
-    calculateMinOutput
+    calculateMinOutput,
   };
 }
 
@@ -182,19 +185,27 @@ interface YellowTransactionStatusProps {
 export function YellowTransactionStatus({ transaction, onClose }: YellowTransactionStatusProps) {
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'pending': return 'text-yellow-600';
-      case 'confirmed': return 'text-green-600';
-      case 'failed': return 'text-red-600';
-      default: return 'text-gray-600';
+      case "pending":
+        return "text-yellow-600";
+      case "confirmed":
+        return "text-green-600";
+      case "failed":
+        return "text-red-600";
+      default:
+        return "text-gray-600";
     }
   };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'pending': return '⏳';
-      case 'confirmed': return '✅';
-      case 'failed': return '❌';
-      default: return '❓';
+      case "pending":
+        return "⏳";
+      case "confirmed":
+        return "✅";
+      case "failed":
+        return "❌";
+      default:
+        return "❓";
     }
   };
 
@@ -203,15 +214,12 @@ export function YellowTransactionStatus({ transaction, onClose }: YellowTransact
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-semibold text-gray-900">Transaction Status</h3>
         {onClose && (
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600"
-          >
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
             ✕
           </button>
         )}
       </div>
-      
+
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <span className="text-lg">{getStatusIcon(transaction.status)}</span>
@@ -219,16 +227,16 @@ export function YellowTransactionStatus({ transaction, onClose }: YellowTransact
             {transaction.status.toUpperCase()}
           </span>
         </div>
-        
+
         <div className="text-sm text-gray-600">
           <p>ID: {transaction.transactionId}</p>
           {transaction.hash && (
-            <p>Hash: {transaction.hash.slice(0, 10)}...{transaction.hash.slice(-8)}</p>
+            <p>
+              Hash: {transaction.hash.slice(0, 10)}...{transaction.hash.slice(-8)}
+            </p>
           )}
           <p>Time: {new Date(transaction.timestamp).toLocaleTimeString()}</p>
-          {transaction.gasUsed && (
-            <p>Gas Used: {transaction.gasUsed.toString()}</p>
-          )}
+          {transaction.gasUsed && <p>Gas Used: {transaction.gasUsed.toString()}</p>}
         </div>
       </div>
     </div>
@@ -258,34 +266,27 @@ export function YellowTransactionHistory({ transactions, maxItems = 5 }: YellowT
   return (
     <div className="space-y-3">
       <h3 className="font-semibold text-gray-900">Recent Transactions</h3>
-      
-      {displayTransactions.map((tx) => (
+
+      {displayTransactions.map(tx => (
         <div key={tx.transactionId} className="border border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-sm">
-                {tx.status === 'pending' && '⏳'}
-                {tx.status === 'confirmed' && '✅'}
-                {tx.status === 'failed' && '❌'}
+                {tx.status === "pending" && "⏳"}
+                {tx.status === "confirmed" && "✅"}
+                {tx.status === "failed" && "❌"}
               </span>
-              <span className="font-mono text-sm text-gray-600">
-                {tx.transactionId.slice(0, 8)}...
-              </span>
+              <span className="font-mono text-sm text-gray-600">{tx.transactionId.slice(0, 8)}...</span>
             </div>
-            
-            <span className="text-xs text-gray-500">
-              {new Date(tx.timestamp).toLocaleTimeString()}
-            </span>
+
+            <span className="text-xs text-gray-500">{new Date(tx.timestamp).toLocaleTimeString()}</span>
           </div>
-          
+
           {tx.amountOut && (
-            <div className="text-xs text-gray-600 mt-1">
-              Output: {formatUnits(tx.amountOut, 18)} tokens
-            </div>
+            <div className="text-xs text-gray-600 mt-1">Output: {formatUnits(tx.amountOut, 18)} tokens</div>
           )}
         </div>
       ))}
     </div>
   );
 }
-

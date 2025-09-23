@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from 'react';
-import { useAccount, useBalance } from 'wagmi';
-import { formatUnits } from 'viem';
+import React, { useState } from "react";
+import { formatUnits } from "viem";
+import { useAccount, useBalance } from "wagmi";
 
 interface DefaultAmountModalProps {
   isOpen: boolean;
@@ -11,11 +11,11 @@ interface DefaultAmountModalProps {
   currentAmount?: number;
 }
 
-const DefaultAmountModal: React.FC<DefaultAmountModalProps> = ({ 
-  isOpen, 
-  onClose, 
-  onSetAmount, 
-  currentAmount = 1.0 
+const DefaultAmountModal: React.FC<DefaultAmountModalProps> = ({
+  isOpen,
+  onClose,
+  onSetAmount,
+  currentAmount = 1.0,
 }) => {
   const [buyAmount, setBuyAmount] = useState(currentAmount);
   const { address } = useAccount();
@@ -29,8 +29,8 @@ const DefaultAmountModal: React.FC<DefaultAmountModalProps> = ({
   };
 
   const formatWalletBalance = () => {
-    if (balanceLoading) return 'Loading...';
-    if (!balance) return '0.00 ETH';
+    if (balanceLoading) return "Loading...";
+    if (!balance) return "0.00 ETH";
 
     const balanceValue = parseFloat(formatUnits(balance.value, balance.decimals));
     return `${balanceValue.toFixed(4)} ETH`;
@@ -40,10 +40,12 @@ const DefaultAmountModal: React.FC<DefaultAmountModalProps> = ({
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content yellow-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-content yellow-modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="modal-title">Set Default Buy Amount</h2>
-          <button className="modal-close-btn" onClick={onClose}>×</button>
+          <button className="modal-close-btn" onClick={onClose}>
+            ×
+          </button>
         </div>
 
         <div className="modal-body">
@@ -60,7 +62,7 @@ const DefaultAmountModal: React.FC<DefaultAmountModalProps> = ({
                 type="number"
                 className="amount-input-modal yellow-input"
                 value={buyAmount}
-                onChange={(e) => setBuyAmount(parseFloat(e.target.value) || 0)}
+                onChange={e => setBuyAmount(parseFloat(e.target.value) || 0)}
                 placeholder="1.00"
                 step="0.01"
                 min="0.01"
@@ -70,10 +72,10 @@ const DefaultAmountModal: React.FC<DefaultAmountModalProps> = ({
           </div>
 
           <div className="amount-presets">
-            {[0.5, 1.0, 5.0, 10.0].map((amount) => (
+            {[0.5, 1.0, 5.0, 10.0].map(amount => (
               <button
                 key={amount}
-                className={`preset-btn yellow-preset ${buyAmount === amount ? 'active' : ''}`}
+                className={`preset-btn yellow-preset ${buyAmount === amount ? "active" : ""}`}
                 onClick={() => setBuyAmount(amount)}
               >
                 ${amount.toFixed(amount < 1 ? 2 : 0)}
