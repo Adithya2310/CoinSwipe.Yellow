@@ -142,49 +142,52 @@ function App() {
   };
 
   // Fetch actual token balance from blockchain
-  const fetchTokenBalance = async (tokenAddress: string): Promise<{ balance: bigint; decimals: number }> => {
-    try {
-      if (!address) return { balance: 0n, decimals: 18 };
+  const fetchTokenBalance = useCallback(
+    async (tokenAddress: string): Promise<{ balance: bigint; decimals: number }> => {
+      try {
+        if (!address) return { balance: 0n, decimals: 18 };
 
-      // Check if it's ETH (native token)
-      if (
-        tokenAddress === "0x0000000000000000000000000000000000000000" ||
-        tokenAddress === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE" ||
-        tokenAddress === "0x4200000000000000000000000000000000000006"
-      ) {
-        // WETH on Base
-        // For ETH, we need to get the native balance
-        const balanceResult = await getBalance(wagmiConfig, {
-          address: address as `0x${string}`,
+        // Check if it's ETH (native token)
+        if (
+          tokenAddress === "0x0000000000000000000000000000000000000000" ||
+          tokenAddress === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE" ||
+          tokenAddress === "0x4200000000000000000000000000000000000006"
+        ) {
+          // WETH on Base
+          // For ETH, we need to get the native balance
+          const balanceResult = await getBalance(wagmiConfig, {
+            address: address as `0x${string}`,
+          });
+          return { balance: balanceResult.value, decimals: 18 };
+        }
+
+        // For ERC20 tokens, get decimals first
+        const decimals = await getTokenDecimals(tokenAddress);
+
+        // Then get balance
+        const balance = await readContract(wagmiConfig, {
+          address: tokenAddress as `0x${string}`,
+          abi: [
+            {
+              name: "balanceOf",
+              type: "function",
+              stateMutability: "view",
+              inputs: [{ name: "account", type: "address" }],
+              outputs: [{ name: "", type: "uint256" }],
+            },
+          ],
+          functionName: "balanceOf",
+          args: [address],
         });
-        return { balance: balanceResult.value, decimals: 18 };
+
+        return { balance: balance as bigint, decimals };
+      } catch (error) {
+        console.error(`Error fetching balance for token ${tokenAddress}:`, error);
+        return { balance: 0n, decimals: 18 };
       }
-
-      // For ERC20 tokens, get decimals first
-      const decimals = await getTokenDecimals(tokenAddress);
-
-      // Then get balance
-      const balance = await readContract(wagmiConfig, {
-        address: tokenAddress as `0x${string}`,
-        abi: [
-          {
-            name: "balanceOf",
-            type: "function",
-            stateMutability: "view",
-            inputs: [{ name: "account", type: "address" }],
-            outputs: [{ name: "", type: "uint256" }],
-          },
-        ],
-        functionName: "balanceOf",
-        args: [address],
-      });
-
-      return { balance: balance as bigint, decimals };
-    } catch (error) {
-      console.error(`Error fetching balance for token ${tokenAddress}:`, error);
-      return { balance: 0n, decimals: 18 };
-    }
-  };
+    },
+    [address],
+  );
 
   // Load user portfolio with actual on-chain balances
   const loadUserPortfolio = useCallback(async () => {

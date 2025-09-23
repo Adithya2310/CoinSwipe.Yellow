@@ -91,20 +91,23 @@ function YellowApp() {
   };
 
   // Fetch actual token balance using Yellow SDK
-  const fetchTokenBalance = async (tokenAddress: string): Promise<{ balance: bigint; decimals: number }> => {
-    try {
-      if (!address) return { balance: 0n, decimals: 18 };
+  const fetchTokenBalance = useCallback(
+    async (tokenAddress: string): Promise<{ balance: bigint; decimals: number }> => {
+      try {
+        if (!address) return { balance: 0n, decimals: 18 };
 
-      // Use Yellow SDK to get balance
-      const balance = await getTokenBalance(tokenAddress);
-          const decimals = await getTokenDecimals();
+        // Use Yellow SDK to get balance
+        const balance = await getTokenBalance(tokenAddress);
+        const decimals = await getTokenDecimals();
 
-      return { balance, decimals };
-    } catch (error) {
-      console.error(`Error fetching balance for token ${tokenAddress}:`, error);
-      return { balance: 0n, decimals: 18 };
-    }
-  };
+        return { balance, decimals };
+      } catch (error) {
+        console.error(`Error fetching balance for token ${tokenAddress}:`, error);
+        return { balance: 0n, decimals: 18 };
+      }
+    },
+    [address, getTokenBalance],
+  );
 
   // Load user portfolio with Yellow SDK balance integration
   const loadUserPortfolio = useCallback(async () => {
@@ -164,7 +167,7 @@ function YellowApp() {
     } finally {
       setIsLoadingPortfolio(false);
     }
-  }, [address, getTokenBalance, isReady, activeChannels, fetchTokenBalance]);
+  }, [address, isReady, activeChannels, fetchTokenBalance]);
 
   // Load user settings (default amount)
   const loadUserSettings = useCallback(async () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Activity } from "../../lib/supabase";
 import { supabaseService } from "../../lib/supabaseService";
 import { useAccount } from "wagmi";
@@ -14,13 +14,7 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    if (address) {
-      loadUserActivities();
-    }
-  }, [address, loadUserActivities]);
-
-  const loadUserActivities = async () => {
+  const loadUserActivities = useCallback(async () => {
     if (!address) return;
 
     setIsLoading(true);
@@ -32,7 +26,13 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [address]);
+
+  useEffect(() => {
+    if (address) {
+      loadUserActivities();
+    }
+  }, [address, loadUserActivities]);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
