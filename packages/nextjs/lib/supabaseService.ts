@@ -11,6 +11,7 @@ export interface TokenObject {
   price: number;
   amount?: number; // Only used in portfolio
   value_usd?: number; // Only used in portfolio
+  value_eth?: number; // Only used in portfolio - ETH value
 }
 
 /**
@@ -194,7 +195,8 @@ export class SupabaseService {
         logo: tokenData.iconUrl,
         price: pricePerToken,
         amount: amount,
-        value_usd: amount * pricePerToken
+        value_usd: amount * pricePerToken,
+        value_eth: amount * pricePerToken // Add ETH value
       };
 
       // Get current portfolio
@@ -217,6 +219,7 @@ export class SupabaseService {
           ...existingToken,
           amount: newAmount,
           value_usd: newValue,
+          value_eth: newValue, // Also update ETH value
           price: pricePerToken // Update to latest price
         };
       } else {

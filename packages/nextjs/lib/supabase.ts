@@ -34,6 +34,7 @@ export interface TokenObject {
   price: number;
   amount?: number; // Only used in portfolio
   value_usd?: number; // Only used in portfolio
+  value_eth?: number; // Only used in portfolio - ETH value
 }
 
 export interface Portfolio {
@@ -53,7 +54,10 @@ export interface Activity {
   user_address: string; // FK to users.address
   token: TokenObject; // JSONB token snapshot
   action: 'BUY' | 'SELL';
+  activity_type: 'buy' | 'sell'; // For compatibility
   amount: number; // Amount traded (ETH or token qty)
+  price_per_token: number; // Price per token at time of trade
+  total_value: number; // Total value of trade
   created_at: string;
 }
 
@@ -77,4 +81,5 @@ export interface PortfolioItemUI {
   purchasePrice: number;
   change: number;
   totalInvested: number;
+  actualBalance?: string; // Raw balance from blockchain
 }

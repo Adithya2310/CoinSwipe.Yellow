@@ -26,7 +26,7 @@ const PortfolioPage: React.FC<PortfolioPageProps> = ({
   currentDefaultAmount = 0.01,
   onRefreshPortfolio,
   isLoadingPortfolio = false
-}): JSX.Element => {
+}): React.JSX.Element => {
   const [showAmountModal, setShowAmountModal] = useState(false);
   const [sellModalOpen, setSellModalOpen] = useState<string | null>(null);
   const [sellLoading, setSellLoading] = useState<string | null>(null);

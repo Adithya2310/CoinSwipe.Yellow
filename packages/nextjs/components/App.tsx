@@ -5,6 +5,7 @@ import { parseEther, parseUnits, formatUnits } from "viem";
 import { useScaffoldWriteContract, useDeployedContractInfo } from "~~/hooks/scaffold-eth";
 import { useWriteContract } from "wagmi";
 import { readContract, getBalance } from "wagmi/actions";
+import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 import { ethers } from "ethers";
 
 // Import CoinSwipe components
@@ -120,7 +121,7 @@ function App() {
       }
 
       // For other tokens, try to fetch decimals
-      const decimals = await readContract({
+      const decimals = await readContract(wagmiConfig, {
         address: tokenAddress as `0x${string}`,
         abi: [
           {
@@ -152,7 +153,7 @@ function App() {
           tokenAddress === '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' ||
           tokenAddress === '0x4200000000000000000000000000000000000006') { // WETH on Base
         // For ETH, we need to get the native balance
-        const balanceResult = await getBalance({
+        const balanceResult = await getBalance(wagmiConfig, {
           address: address as `0x${string}`,
         });
         return { balance: balanceResult.value, decimals: 18 };
@@ -162,7 +163,7 @@ function App() {
       const decimals = await getTokenDecimals(tokenAddress);
 
       // Then get balance
-      const balance = await readContract({
+      const balance = await readContract(wagmiConfig, {
         address: tokenAddress as `0x${string}`,
         abi: [
           {
@@ -403,15 +404,15 @@ function App() {
 
       // Check WETH balance before wrapping (optional - for debugging)
       try {
-        const wethBalanceBefore = await readContract({
+        const wethBalanceBefore = await readContract(wagmiConfig, {
           address: WETH_BASE as `0x${string}`,
           abi: wethABI,
           functionName: 'balanceOf',
           args: [address]
         });
-        console.log('WETH balance before wrapping:', wethBalanceBefore.toString());
+        console.log('WETH balance before wrapping:', (wethBalanceBefore as bigint).toString());
       } catch (balanceError) {
-        console.log('Could not check WETH balance before wrapping:', balanceError.message);
+        console.log('Could not check WETH balance before wrapping:', (balanceError as Error).message);
       }
 
       // Wrap ETH to WETH
@@ -426,15 +427,15 @@ function App() {
 
       // Check WETH balance after wrapping (optional - for debugging)
       try {
-        const wethBalanceAfter = await readContract({
+        const wethBalanceAfter = await readContract(wagmiConfig, {
           address: WETH_BASE as `0x${string}`,
           abi: wethABI,
           functionName: 'balanceOf',
           args: [address]
         });
-        console.log('WETH balance after wrapping:', wethBalanceAfter.toString());
+        console.log('WETH balance after wrapping:', (wethBalanceAfter as bigint).toString());
       } catch (balanceError) {
-        console.log('Could not check WETH balance after wrapping:', balanceError.message);
+        console.log('Could not check WETH balance after wrapping:', (balanceError as Error).message);
       }
 
       // Step 2: Approve CoinSwipe contract to spend WETH
@@ -467,16 +468,16 @@ function App() {
         const path = [WETH_BASE, tokenAddress];
         console.log('Checking Uniswap path:', path);
 
-        const amountsOut = await readContract({
+        const amountsOut = await readContract(wagmiConfig, {
           address: "0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24" as `0x${string}`, // Uniswap V2 Router
           abi: routerAbi,
           functionName: 'getAmountsOut',
           args: [ethAmountWei, path]
         });
 
-        if (amountsOut && amountsOut.length >= 2) {
-          console.log('Uniswap amounts out:', amountsOut.map(a => a.toString()));
-          console.log('Expected output:', ethers.formatUnits(amountsOut[1], 18));
+        if (amountsOut && Array.isArray(amountsOut) && amountsOut.length >= 2) {
+          console.log('Uniswap amounts out:', (amountsOut as bigint[]).map(a => a.toString()));
+          console.log('Expected output:', ethers.formatUnits((amountsOut as bigint[])[1], 18));
         } else {
           console.log('Unexpected Uniswap response format');
         }
@@ -709,18 +710,19 @@ function App() {
         }
       ];
 
+      let approvalTx: string;
       try {
-        const approvalTx = await writeERC20Async({
+        approvalTx = await writeERC20Async({
           address: tokenAddress as `0x${string}`,
           abi: erc20ABI,
           functionName: 'approve',
           args: [coinSwipeContract.address, sellAmountWei],
-        });
+        }) as string;
 
         console.log('Token approval successful:', approvalTx);
       } catch (approvalError) {
         console.error('Token approval failed:', approvalError);
-        throw new Error(`Failed to approve token spending: ${approvalError.message}`);
+        throw new Error(`Failed to approve token spending: ${(approvalError as Error).message}`);
       }
 
       // Step 2: Call the smart contract to swap tokens to WETH (which becomes ETH)
@@ -764,7 +766,7 @@ function App() {
         // This is a non-critical error - the user still received ETH
       }
 
-      return { approvalTx, swapTx };
+      return { approvalTx, swapTx: swapTx as string };
 
     } catch (error: any) {
       console.error('Error handling token sale:', error);

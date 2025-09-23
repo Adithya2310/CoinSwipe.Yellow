@@ -157,7 +157,7 @@ export function useCoinSwapeIntegration() {
     });
 
     console.log('✅ Buy completed:', { wrapTx, approvalTx, swapTx });
-    return { wrapTx, approvalTx, swapTx };
+    return { wrapTx: wrapTx as string, approvalTx: approvalTx as string, swapTx: swapTx as string };
   };
 
   /**
@@ -214,7 +214,7 @@ export function useCoinSwapeIntegration() {
     });
 
     console.log('✅ Sell completed:', { approvalTx, swapTx });
-    return { approvalTx, swapTx };
+    return { approvalTx: approvalTx as string, swapTx: swapTx as string };
   };
 
   return {

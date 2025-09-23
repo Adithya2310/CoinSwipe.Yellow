@@ -9,7 +9,9 @@ import { WagmiProvider } from "@web3auth/modal/react/wagmi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import type { Chain } from 'viem';
-import { base, baseSepolia, hardhat } from "wagmi/chains";
+import { baseSepolia, hardhat } from "wagmi/chains";
+import { YellowSDKProvider, YellowWebSocketProvider } from "./yellow";
+import { Toaster } from "react-hot-toast";
 // IMP END - Setup Wagmi Provider
 
 // IMP START - Dashboard Registration
@@ -73,7 +75,12 @@ export default function Provider({ children, web3authInitialState }:
       {/* // IMP START - Setup Wagmi Provider */}
       <QueryClientProvider client={queryClient}>
         <WagmiProvider>
-        {children}
+          <YellowSDKProvider>
+            <YellowWebSocketProvider>
+              {children}
+              <Toaster />
+            </YellowWebSocketProvider>
+          </YellowSDKProvider>
         </WagmiProvider>
       </QueryClientProvider>
       {/*// IMP END - Setup Wagmi Provider */}

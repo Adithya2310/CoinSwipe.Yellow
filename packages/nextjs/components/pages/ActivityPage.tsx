@@ -114,9 +114,9 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
             <div key={activity.id} className="activity-item">
               <div className="activity-icon">
                 <div 
-                  className={`activity-type-badge ${activity.activity_type}`}
+                  className={`activity-type-badge ${activity.activity_type || activity.action?.toLowerCase()}`}
                   style={{
-                    backgroundColor: activity.activity_type === 'buy' ? '#10b981' : '#ef4444',
+                    backgroundColor: (activity.activity_type || activity.action?.toLowerCase()) === 'buy' ? '#10b981' : '#ef4444',
                     color: 'white',
                     padding: '4px 8px',
                     borderRadius: '6px',
@@ -125,7 +125,7 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
                     textTransform: 'uppercase'
                   }}
                 >
-                  {activity.activity_type}
+                  {activity.activity_type || activity.action?.toLowerCase()}
                 </div>
               </div>
               
@@ -144,14 +144,14 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
                     {formatAmount(activity.amount)} {activity.token?.symbol}
                   </div>
                   <div className="activity-price">
-                    @ {formatPrice(activity.price_per_token)}
+                    @ {formatPrice(activity.price_per_token || activity.token?.price || 0)}
                   </div>
                 </div>
               </div>
               
               <div className="activity-value">
                 <div className="activity-total">
-                  ${activity.total_value.toFixed(2)}
+                  ${(activity.total_value || activity.amount || 0).toFixed(2)}
                 </div>
                 <div className="activity-date">
                   {formatDate(activity.created_at)}
@@ -187,8 +187,8 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
                 fontWeight: 700
               }}>
                 ${activities
-                  .filter(a => a.activity_type === 'buy')
-                  .reduce((sum, a) => sum + a.total_value, 0)
+                  .filter(a => (a.activity_type || a.action?.toLowerCase()) === 'buy')
+                  .reduce((sum, a) => sum + (a.total_value || a.amount || 0), 0)
                   .toFixed(2)}
               </div>
             </div>
@@ -201,9 +201,9 @@ const ActivityPage: React.FC<ActivityPageProps> = ({ onNavigate }) => {
                 fontSize: '24px',
                 fontWeight: 700
               }}>
-                {activities.filter(a => a.activity_type === 'buy').length} Buy
-                {activities.filter(a => a.activity_type === 'sell').length > 0 && 
-                  ` • ${activities.filter(a => a.activity_type === 'sell').length} Sell`}
+                {activities.filter(a => (a.activity_type || a.action?.toLowerCase()) === 'buy').length} Buy
+                {activities.filter(a => (a.activity_type || a.action?.toLowerCase()) === 'sell').length > 0 && 
+                  ` • ${activities.filter(a => (a.activity_type || a.action?.toLowerCase()) === 'sell').length} Sell`}
               </div>
             </div>
           </div>
